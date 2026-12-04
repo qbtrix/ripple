@@ -17,6 +17,12 @@ No dependencies. It runs on Node 18 or newer.
 
 ## Install
 
+### Let your agent do it
+
+The [Cards in chat guide](https://ripple.pocketpaw.xyz/docs/guides/mcp#let-your-agent-set-it-up)
+has a prompt you paste into Claude Code, Codex or Cursor. The agent adds the
+server, checks that `ripple_render` shows up and tells you what it changed.
+
 ### Claude Code
 
 ```bash
@@ -58,13 +64,20 @@ every project:
 }
 ```
 
-Any other MCP client works the same way: run `npx -y @ripple-ui/mcp` over
-stdio.
+VS Code takes the same server in `.vscode/mcp.json` under `servers`, with
+`"type": "stdio"`. Any other MCP client works the same way: run
+`npx -y @ripple-ui/mcp` over stdio.
 
 ## Try it
 
-Ask for something visual: "show last quarter's revenue by month as a chart",
-"compare these three plans in a table". The agent calls `ripple_render` with a
+Ask for something visual:
+
+- "Show last quarter's revenue by month as a chart."
+- "Compare these three plans in a table: price, seats, storage."
+- "Split a $184 dinner bill four ways, with one person skipping drinks."
+- "Turn this CSV into a small dashboard with the totals on top."
+
+The agent calls `ripple_render` with a
 spec like this:
 
 ```json
