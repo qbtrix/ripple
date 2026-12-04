@@ -130,7 +130,8 @@ For Claude Desktop and Cursor, add this under `mcpServers` in the config file:
 "ripple": { "command": "npx", "args": ["-y", "@ripple-ui/mcp"] }
 ```
 
-The [package README](packages/mcp#install) has the full steps.
+The [Cards in chat guide](https://ripple.pocketpaw.xyz/docs/guides/mcp) has a
+prompt that lets your agent set it up, plus the steps for each app.
 
 ## Packages
 

@@ -91,6 +91,7 @@ describe('the real docs', () => {
 			'guides/any-model',
 			'guides/sveltekit',
 			'guides/coding-agents',
+			'guides/mcp',
 			'guides/intents',
 			'guides/theming',
 			'guides/custom-widgets',
