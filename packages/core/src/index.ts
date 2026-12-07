@@ -19,10 +19,6 @@
  * `validateCatalog` takes its widget catalog as an argument here, because
  * the engine has no widgets of its own. `@ripple-ui/svelte` re-exports a
  * version bound to its registry, so its callers see no change.
- *
- * @changes
- *   - 2026-08-25: created (monorepo split, wave 2).
- *   - 2026-09-17: export asText (moved here from the svelte package's widgets/).
  */
 
 // ---------------------------------------------------------------- schema
@@ -182,3 +178,35 @@ export {
 
 // ---------------------------------------------------------------- security
 export { safeUrl, safeStyle, type SafeUrlKind } from './security/safe-url.js';
+
+// ----------------------------------------------------- widget capability bridge
+// `invoke_tool/v1`: the wire a sandboxed embed frame speaks to its host, and
+// the self-contained shim a renderer injects into that frame. No DOM access at
+// import time; the shim only touches the window it is handed. Host contract:
+// docs/widget-bridge.md.
+export {
+	INVOKE_TOOL_CALL_V1,
+	INVOKE_TOOL_RESULT_V1,
+	INSTINCT_PENDING_STATUS,
+	INSTINCT_PENDING_CODE,
+	WIDGET_BRIDGE_CONTEXT_KEY,
+	isInvokeToolCallV1,
+	isInvokeToolResultV1,
+	classifyInvokeToolResult,
+	type InvokeToolCallV1,
+	type InvokeToolResultV1,
+	type InvokeToolOutcomeKind,
+	type WidgetBridgeHandle,
+	type WidgetBridgeHost
+} from './core/widget-bridge-protocol.js';
+export {
+	buildWidgetBridgeShimScript,
+	widgetBridgeShim,
+	WIDGET_BRIDGE_DEFAULT_TIMEOUT_MS,
+	type PawBridgeApi,
+	type PawToolOutcome,
+	type PawToolOk,
+	type PawToolPending,
+	type PawToolError,
+	type WidgetBridgeShimConfig
+} from './core/widget-bridge-shim.js';

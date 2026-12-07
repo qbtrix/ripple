@@ -2,10 +2,8 @@
   @file Embed.svelte
   @description Sandboxed iframe escape-hatch widget. Renders third-party
     content (a URL or an inline `srcdoc` document) inside a hardened iframe.
-  @created 2026-05-22 — Increment 5 (escape-hatch widgets). This is the
-    "sandboxed escape hatch" half of the increment: when no real widget
-    fits, a spec can embed arbitrary content here without the renderer
-    surrendering control of the security boundary.
+    When no real widget fits, a spec can embed arbitrary content here
+    without the renderer surrendering control of the security boundary.
 
   SECURITY — read before changing anything in this file:
 
@@ -30,8 +28,19 @@
     * `mode=srcdoc` content is bound through Svelte (attribute-encoded) and
       capped at ~64KB. It runs in the same opaque-origin sandbox, so it
       injects into a quarantined DOM — never the pocket's.
-  @changes
-    - Initial creation.
+    * The capability bridge prepends a renderer-built shim script
+      (`buildWidgetBridgeShimScript` from `@ripple-ui/core`) to `mode=srcdoc`
+      content when, and only when, a HOST has published a bridge on Svelte
+      context under WIDGET_BRIDGE_CONTEXT_KEY. With no host the frame gets
+      the capped author content and nothing else. The bridge changes
+      NOTHING about the security posture: `postMessage` crosses an opaque
+      origin by design, so EMBED_SANDBOX, EMBED_ALLOW_ENUM and
+      EMBED_SRCDOC_MAX must not be widened for it. The shim is prepended
+      AFTER the 64KB truncation, so the cap measures AUTHOR content only.
+      The token is minted by the host per widget INSTANCE, never by the
+      spec (context cannot be set from JSON), bound to this frame's
+      contentWindow so the host can check `event.source`, and revoked on
+      destroy. Host contract: docs/widget-bridge.md.
 -->
 <script lang="ts" module>
   /**
@@ -90,7 +99,14 @@
 </script>
 
 <script lang="ts">
-  import { safeStyle } from '@ripple-ui/core';
+  import { getContext, onDestroy } from 'svelte';
+  import {
+    safeStyle,
+    WIDGET_BRIDGE_CONTEXT_KEY,
+    buildWidgetBridgeShimScript,
+    type WidgetBridgeHost,
+    type WidgetBridgeHandle
+  } from '@ripple-ui/core';
   interface Props {
     id?: string;
     class?: string;
@@ -149,6 +165,40 @@
       (mode === 'srcdoc' && safeSrcdoc === undefined)
   );
 
+  // -- capability bridge (mode=srcdoc only) ---------------------------------
+  // A host publishes this on context; a spec cannot, because a spec is JSON
+  // and JSON carries no functions. No host, no bridge, no shim — the widget
+  // then renders exactly as it did before this feature existed.
+  const bridgeHost = getContext<WidgetBridgeHost | undefined>(WIDGET_BRIDGE_CONTEXT_KEY);
+  // Capturing `mode` / `id` once at init is deliberate: a token belongs to
+  // one widget INSTANCE for its whole life. It is minted here and revoked in
+  // onDestroy — it must not be re-minted when a prop changes.
+  // svelte-ignore state_referenced_locally
+  const bridge: WidgetBridgeHandle | undefined =
+    mode === 'srcdoc' && bridgeHost ? bridgeHost.connect({ widgetId: id }) : undefined;
+
+  let frameEl = $state<HTMLIFrameElement | null>(null);
+
+  // Bind the token to THIS frame's window, so the host can answer "which
+  // widget sent this?" by comparing `event.source` before trusting a token.
+  $effect(() => {
+    if (!bridge) return;
+    bridge.attach(frameEl?.contentWindow ?? null);
+  });
+
+  // Revocation is synchronous with teardown: a torn-down widget's token
+  // stops working immediately, and in-flight calls can never be delivered
+  // to a later instance.
+  onDestroy(() => bridge?.revoke());
+
+  // The shim is PREPENDED after the cap has already been applied to author
+  // content, so the 64KB budget still measures author bytes only.
+  const frameSrcdoc = $derived.by(() => {
+    if (safeSrcdoc === undefined) return undefined;
+    if (!bridge) return safeSrcdoc;
+    return buildWidgetBridgeShimScript({ token: bridge.token }) + safeSrcdoc;
+  });
+
   const frameStyle = $derived.by(() => {
     const s: string[] = ['width:100%', 'border:0', 'display:block'];
     if (aspectRatio) {
@@ -191,12 +241,17 @@
     loading="lazy"
   ></iframe>
 {:else}
+  <!--
+    srcdoc = shim (when a host bridge exists) + the capped author content.
+    sandbox / allow / referrerpolicy below are unchanged and unchangeable.
+  -->
   <iframe
+    bind:this={frameEl}
     {id}
     class={className}
     style={frameStyle}
     {title}
-    srcdoc={safeSrcdoc}
+    srcdoc={frameSrcdoc}
     sandbox={EMBED_SANDBOX}
     allow={allowAttr || undefined}
     referrerpolicy="no-referrer"

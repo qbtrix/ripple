@@ -1,9 +1,8 @@
-// Updated 2026-05-22: export validateCatalog so hosts can gate a spec
-// against the widget catalog before mount (Increment 5 catalog-as-allowlist).
-// Updated 2026-05-30 (Phase 2): export withMotion + the Fluid Functionalism
-// systems layer (variable-font-weight, proximity-hover, elevation ladder).
-// Updated 2026-05-30 (Phase 4): export themeToCssVars + themeToStyleString
-// (the white-label theme-applier).
+// Public entry for `@ripple-ui/svelte`: the `<Ripple>` component, the widget
+// registry, the rune-based state store, and the engine functions from
+// `@ripple-ui/core` that a Svelte host needs, re-exported so a host imports
+// from one package. Hosts import these names directly; removing or renaming
+// an export is a breaking change for them.
 
 // Main component
 export { default as Ripple } from './Ripple.svelte';
@@ -44,6 +43,35 @@ export {
 } from './widgets/validate-catalog-bound.js';
 export { formatSpecIssues } from '@ripple-ui/core';
 export { newNodeId, isValidNodeId, ensureNodeIds } from '@ripple-ui/core';
+
+// Widget capability bridge (invoke_tool/v1): the wire a sandboxed
+// `mode=srcdoc` embed speaks to its host. The protocol and the in-frame shim
+// are framework-free and live in @ripple-ui/core; they are re-exported here
+// because hosts import them next to `Ripple`. Host contract: docs/widget-bridge.md.
+export {
+  INVOKE_TOOL_CALL_V1,
+  INVOKE_TOOL_RESULT_V1,
+  INSTINCT_PENDING_STATUS,
+  INSTINCT_PENDING_CODE,
+  WIDGET_BRIDGE_CONTEXT_KEY,
+  isInvokeToolCallV1,
+  isInvokeToolResultV1,
+  classifyInvokeToolResult,
+  buildWidgetBridgeShimScript,
+  widgetBridgeShim,
+  WIDGET_BRIDGE_DEFAULT_TIMEOUT_MS,
+  type InvokeToolCallV1,
+  type InvokeToolResultV1,
+  type InvokeToolOutcomeKind,
+  type WidgetBridgeHandle,
+  type WidgetBridgeHost,
+  type PawBridgeApi,
+  type PawToolOutcome,
+  type PawToolOk,
+  type PawToolPending,
+  type PawToolError,
+  type WidgetBridgeShimConfig
+} from '@ripple-ui/core';
 export {
   findById,
   findParent,
