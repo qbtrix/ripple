@@ -6,8 +6,8 @@
 
 Five packages, always in this order, each after what it depends on:
 
-1. `@ripple-ui/core` `0.6.1-next.0` (pre-release; latest stable 0.6.0)
-2. `@ripple-ui/svelte` `0.9.0-next.0` (pre-release; latest stable 0.8.2; depends on core)
+1. `@ripple-ui/core` `0.6.1-next.1` (pre-release; latest stable 0.6.0)
+2. `@ripple-ui/svelte` `0.9.0-next.1` (pre-release; latest stable 0.8.2; depends on core)
 3. `@ripple-ui/embed` `0.1.0` (bundles svelte and core, so it has no runtime
    dependencies; it still goes after them so the release is consistent)
 4. `@ripple-ui/react` `0.1.0` (depends on embed)
