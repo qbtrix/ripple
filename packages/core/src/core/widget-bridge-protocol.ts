@@ -93,7 +93,13 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** True when `value` is a well-formed widget → host call. */
+/**
+ * True when `value` has the shape of a widget → host call.
+ *
+ * Envelope only. It does not bound string lengths, walk `args`, or reject
+ * extra keys, and `tool` can be any non-empty string. The host must still cap
+ * sizes, clean `args`, and look `tool` up in its own allowlist.
+ */
 export function isInvokeToolCallV1(value: unknown): value is InvokeToolCallV1 {
   if (!isPlainObject(value)) return false;
   if (value.paw !== INVOKE_TOOL_CALL_V1) return false;

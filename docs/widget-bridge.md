@@ -207,7 +207,9 @@ lookup, never from the string the frame sent.
 ## What the widget author sees
 
 The renderer injects a shim that publishes `window.paw`. The token is baked in
-by the renderer — the author never sees it, sets it, or passes it.
+by the renderer. The author does not set it or pass it. It is not a secret
+from the widget's own script: it names the frame, nothing more. The host
+decides what a call may do from its own allowlist, never from the token.
 
 ```js
 const outcome = await paw.invokeTool('github.list_issues', { repo: 'qbtrix/ripple' });

@@ -84,8 +84,8 @@ export interface PawBridgeApi {
  * Exported directly so tests can drive it against a fake host window without
  * a real iframe (jsdom cross-frame `postMessage` is too weak to trust).
  *
- * @param config values baked in by the renderer, including the capability
- *   token the widget author never sees or sets.
+ * @param config values baked in by the renderer, including the token that
+ *   names this frame to the host.
  * @param win the frame's own window. Its `parent` is the host page.
  */
 export function widgetBridgeShim(
@@ -106,7 +106,10 @@ export function widgetBridgeShim(
   }
 
   function onMessage(event: MessageEvent): void {
-    var data = event && event.data;
+    // Results come from the host page only. A sibling frame or a popup can
+    // post into this window too, and must not be able to settle a call.
+    if (!event || event.source !== win.parent) return;
+    var data = event.data;
     if (!data || typeof data !== 'object') return;
     if ((data as { paw?: unknown }).paw !== config.resultType) return;
     var callId = (data as { callId?: unknown }).callId;
@@ -232,8 +235,10 @@ export function widgetBridgeShim(
 /**
  * Build the `<script>` block the renderer prepends to author content.
  *
- * The token is baked in here, by the renderer. The widget author never sees
- * it, never sets it, and cannot mint one from a spec.
+ * The token is baked in here, by the renderer; a spec cannot mint one. It is
+ * NOT a secret from the widget's own script, which can read it off the page.
+ * It only tells the host which frame is calling. The host must treat every
+ * call as untrusted and decide from its own allowlist.
  */
 export function buildWidgetBridgeShimScript(options: {
   token: string;
@@ -247,8 +252,8 @@ export function buildWidgetBridgeShimScript(options: {
     pendingCode: INSTINCT_PENDING_CODE,
     timeoutMs: options.timeoutMs ?? WIDGET_BRIDGE_DEFAULT_TIMEOUT_MS
   };
-  // JSON.stringify escapes `<` so a token or code can never close the script
-  // tag; belt-and-braces the sequence is replaced anyway.
+  // JSON.stringify does not escape `<`, so replace it: a token or code must
+  // never be able to close the script tag.
   const serializedConfig = JSON.stringify(config).replace(/</g, '\\u003c');
   return (
     '<script>(' +

@@ -62,12 +62,25 @@ function makeFrame() {
     clearTimeout: (id: number) => globalThis.clearTimeout(id)
   } as unknown as Window & typeof globalThis;
 
-  function reply(message: Partial<InvokeToolResultV1>) {
-    const event = { data: { paw: INVOKE_TOOL_RESULT_V1, ...message } } as MessageEvent;
+  function deliver(message: Partial<InvokeToolResultV1>, source: unknown) {
+    const event = {
+      data: { paw: INVOKE_TOOL_RESULT_V1, ...message },
+      source
+    } as unknown as MessageEvent;
     for (const fn of [...listeners]) fn(event);
   }
 
-  return { win, sent, reply, listenerCount: () => listeners.size };
+  /** The host page answers. */
+  function reply(message: Partial<InvokeToolResultV1>) {
+    deliver(message, win.parent);
+  }
+
+  /** Some other window (a sibling frame, a popup) posts a look-alike result. */
+  function forge(message: Partial<InvokeToolResultV1>) {
+    deliver(message, { postMessage() {} });
+  }
+
+  return { win, sent, reply, forge, listenerCount: () => listeners.size };
 }
 
 describe('widgetBridgeShim', () => {
@@ -105,6 +118,20 @@ describe('widgetBridgeShim', () => {
     frame.reply({ callId: sent.callId, ok: true, status: 200, result: { issues: 3 } });
 
     await expect(call).resolves.toEqual({ status: 'ok', result: { issues: 3 } });
+  });
+
+  it('ignores a result that did not come from the host page', async () => {
+    const call = paw.invokeTool('read.secret');
+    const { callId } = frame.sent[0];
+    let settled = false;
+    void call.then(() => (settled = true));
+
+    frame.forge({ callId, ok: true, status: 200, result: { forged: true } });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+
+    frame.reply({ callId, ok: true, status: 200, result: { real: true } });
+    await expect(call).resolves.toEqual({ status: 'ok', result: { real: true } });
   });
 
   it('routes concurrent calls to the right callId', async () => {
