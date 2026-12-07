@@ -1,0 +1,268 @@
+/* routes/site.css — The Ripple site's tokens and fonts. Site-only: it lives
+   under routes/, so svelte-package never ships it (src/lib/styles.css is the
+   package's). Loaded after $lib/styles.css so these tokens win at equal
+   specificity. /ds parses the literal values out of the first `:root {` and
+   `.dark {` blocks, so colour tokens stay literal there.
+   - Fonts, as in Paw OS: Inter (body/UI), JetBrains Mono (code, spec and
+     install lines only), Bricolage Grotesque (h1/h2 only). Self-hosted OFL
+     woff2 in static/fonts, with the plain family names as fallbacks.
+   - Ground + ink ladder: the --site-* tokens. Text colours are ink at an alpha
+     (100 / 64 / 44 light, 100 / 56 / 36 dark); --site-faint fails 4.5:1 in both
+     themes, so it is for icons and rules, never text.
+   - One accent: Paw blue #1877F2 (--primary, --ring) means interactive or live,
+     never decoration. --primary-ink is the blue as TEXT, a tint (darker on light,
+     lifted on dark); --site-on-primary is text on the blue. --paw-crimson is
+     for error and limit states only.
+   - One warm family, as in Paw OS. Dark: the pane grey #262621 is the ground,
+     and the surfaces are darker shades of the same hue: --site-panel (chat
+     column, panels) #21211d, --site-card (a response's Ripple card, and the
+     widgets' --card) #1d1d1a, --site-inset (code wells, inset fields) #191916,
+     --site-lift (hover) #2a2a25. Light mirrors it on a warm off-white.
+   - Widget tokens: --primary/--background/--card/--accent/--border etc. are the
+     shadcn tokens the rendered Ripple UI reads. Site chrome reads --site-*,
+     never a widget token it does not own.
+   - Glass: the top bar and the landing composer (--composer-glass, PE's
+     liquid glass pill). Theme: app.html starts dark, static/theme-init.js
+     follows the OS unless the visitor chose. */
+
+@font-face {
+	font-family: 'Inter Variable';
+	src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'JetBrains Mono Variable';
+	src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 800;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Bricolage Grotesque Variable';
+	src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	--font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+	--font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter Variable', system-ui, sans-serif;
+
+	--primary: #1877f2;
+	--primary-foreground: oklch(1 0 0);
+	--ring: #1877f2;
+	--primary-ink: color-mix(in oklch, #1877f2 82%, black);
+	--paw-crimson: oklch(0.55 0.2 18);
+	--paw-crimson-hover: oklch(0.48 0.2 18);
+
+	/* Warm off-white, mirroring the Paw OS warm grey. */
+	--background: #f7f6f2;
+	--foreground: oklch(0.2 0.01 95);
+	--card: #efeee8;
+	--card-foreground: oklch(0.2 0.01 95);
+	--muted-foreground: oklch(0.43 0.01 95);
+	--border: oklch(0.2 0.01 95 / 12%);
+	/* Warm control fills, a step darker than the card so they never wash out. */
+	--muted: #e5e4dd;
+	--secondary: #e3e2da;
+	--secondary-foreground: oklch(0.2 0.01 95);
+	--accent: #e3e2da;
+	--accent-foreground: oklch(0.2 0.01 95);
+	--input: oklch(0.2 0.01 95 / 22%);
+
+	/* Ground, the warm surface ladder and the ink ladder. */
+	--site-ground: #f7f6f2;
+	--site-panel: #f2f1ec;
+	--site-card: #efeee8;
+	--site-inset: #e9e8e1;
+	--site-lift: #fbfaf7;
+	--site-ink-base: oklch(0.2 0.01 95);
+	--site-ink-soft: 64%;
+	--site-ink-faint: 44%;
+	--site-ink-hover: 5%;
+	--site-ink-pressed: 9%;
+	--site-glass: 78%;
+	--composer-glass: color-mix(in srgb, #fff 62%, transparent);
+	--composer-line: oklch(0.2 0.01 95 / 12%);
+	--composer-reflex: oklch(1 0 0 / 70%);
+
+	/* Shape and depth: a 1px line, or this one shadow on rendered Ripple cards. */
+	--radius-control: 8px;
+	--radius-chip: 8px;
+	--radius-card: 12px;
+	--radius-paw: var(--radius-card);
+
+	--z-base: 0;
+	--z-sticky: 10;
+	--z-drawer: 20;
+	--z-modal: 30;
+	--z-toast: 40;
+
+	--ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+	--dur-mount: 140ms;
+
+	/* Paw OS TopBar geometry: 8px top pad + 38px row (40px at <=768px). */
+	--site-topbar: 46px;
+	--site-context: 44px;
+	--site-max: 1200px;
+	--site-gutter: 24px;
+	color-scheme: light;
+}
+
+.dark {
+	--primary: #1877f2;
+	--primary-foreground: oklch(1 0 0);
+	--ring: #1877f2;
+	--primary-ink: color-mix(in oklch, #1877f2 35%, white);
+	--paw-crimson: oklch(0.62 0.2 18);
+	--paw-crimson-hover: oklch(0.55 0.2 18);
+
+	/* PE's --feature-glass-tint, the warm grey every Paw OS pane shows. */
+	--background: #262621;
+	--foreground: oklch(0.95 0.005 260);
+	/* Response surfaces are darker shades of the same warm hue. */
+	--card: #1d1d1a;
+	--card-foreground: oklch(0.95 0.005 260);
+	--popover: color-mix(in srgb, #262621 95%, transparent);
+	--popover-foreground: oklch(0.95 0.005 260);
+	--secondary: oklch(1 0 0 / 13%);
+	--secondary-foreground: oklch(0.95 0.005 260);
+	--muted: oklch(1 0 0 / 5%);
+	--muted-foreground: oklch(0.75 0.015 260);
+	--accent: oklch(1 0 0 / 10%);
+	--accent-foreground: oklch(0.95 0.005 260);
+	--border: oklch(1 0 0 / 10%);
+	--input: oklch(1 0 0 / 8%);
+
+	--site-ground: #262621;
+	--site-panel: #21211d;
+	--site-card: #1d1d1a;
+	--site-inset: #191916;
+	--site-lift: #2a2a25;
+	--site-ink-base: oklch(0.96 0.005 262);
+	--site-ink-soft: 56%;
+	--site-ink-faint: 36%;
+	--site-ink-hover: 9%;
+	--site-ink-pressed: 14%;
+	--site-glass: 72%;
+	--composer-glass: color-mix(in srgb, #000 38%, transparent);
+	--composer-line: rgba(255, 255, 255, 0.12);
+	--composer-reflex: rgba(255, 255, 255, 0.08);
+	color-scheme: dark;
+}
+
+@media (max-width: 768px) {
+	:root {
+		--site-topbar: 48px;
+	}
+}
+
+/* Derived on both, so a .dark subtree recomputes them from its own base. */
+:root,
+.dark {
+	--site-ink: var(--site-ink-base);
+	--site-soft: color-mix(in oklch, var(--site-ink-base) var(--site-ink-soft), transparent);
+	--site-faint: color-mix(in oklch, var(--site-ink-base) var(--site-ink-faint), transparent);
+	--site-line: color-mix(in oklch, var(--site-ink-base) 10%, transparent);
+	--site-hover: color-mix(in oklch, var(--site-ink-base) var(--site-ink-hover), transparent);
+	--site-pressed: color-mix(in oklch, var(--site-ink-base) var(--site-ink-pressed), transparent);
+	--site-on-primary: oklch(0.985 0.006 262);
+	--glass: color-mix(in oklch, var(--site-ground) var(--site-glass), transparent);
+	--glass-line: var(--site-line);
+	--shadow-card: 0 16px 32px -20px color-mix(in oklch, var(--site-ink-base) 18%, transparent);
+
+	/* Code blocks (docs, samples, the install line). */
+	--code-bg: var(--site-inset);
+	--code-line: var(--site-line);
+	--code-ink: var(--site-ink);
+
+	/* Scroll hint for a sideways-scrolling box on the page ground (docs tables,
+	   diagrams): a soft shade at an edge with more content past it. The
+	   ground-coloured covers scroll with the content and hide the shade at the
+	   end it has reached. */
+	--scroll-hint:
+		linear-gradient(to right, var(--site-ground) 40%, transparent) left / 32px 100% no-repeat local,
+		linear-gradient(to left, var(--site-ground) 40%, transparent) right / 32px 100% no-repeat local,
+		radial-gradient(farthest-side at 0 50%, color-mix(in oklch, var(--site-ink-base) 16%, transparent), transparent) left / 12px 100% no-repeat scroll,
+		radial-gradient(farthest-side at 100% 50%, color-mix(in oklch, var(--site-ink-base) 16%, transparent), transparent) right / 12px 100% no-repeat scroll;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur-mount: 0ms;
+	}
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	background: var(--site-ground);
+	color: var(--site-ink);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Syntax tokens: the tok-* classes from lib/site/docs/highlight.ts (JSON) and
+   highlight-code.ts (every other language), in docs fences, SpecExample, the
+   landing samples and the JSON panes. Muted hues from the warm palette, one
+   per role, each at least 4.5:1 on --code-bg (--site-inset) in its theme.
+   Comments are the quietest and the only italic. */
+:root {
+	--code-kw: #7b3bb0;
+	--code-fn: #1a5cc4;
+	--code-str: #2c6b39;
+	--code-lit: #9a4c00;
+	--code-comment: #66645b;
+	--code-type: #0b6a70;
+	--code-key: #2f4466;
+	--code-tag: #a2361f;
+	--code-attr: #8a5000;
+	--code-punct: #5f5e58;
+}
+.dark {
+	--code-kw: #c6a3f2;
+	--code-fn: #86b0f7;
+	--code-str: #a5c98c;
+	--code-lit: #e2a96b;
+	--code-comment: #8e8c83;
+	--code-type: #78c6c4;
+	--code-key: #b9c9e3;
+	--code-tag: #ef9a84;
+	--code-attr: #ddb071;
+	--code-punct: #9a9991;
+}
+.tok-kw {
+	color: var(--code-kw);
+}
+.tok-fn {
+	color: var(--code-fn);
+}
+.tok-str {
+	color: var(--code-str);
+}
+.tok-num,
+.tok-lit {
+	color: var(--code-lit);
+}
+.tok-comment {
+	color: var(--code-comment);
+	font-style: italic;
+}
+.tok-type {
+	color: var(--code-type);
+}
+.tok-key {
+	color: var(--code-key);
+}
+.tok-tag {
+	color: var(--code-tag);
+}
+.tok-attr {
+	color: var(--code-attr);
+}
+.tok-punct {
+	color: var(--code-punct);
+}

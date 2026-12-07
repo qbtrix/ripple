@@ -1,0 +1,177 @@
+{
+ "id": "savings-calculator",
+ "title": "Watch savings grow",
+ "prompt": "I can save $300 a month. Show me how that grows over 10 years at 5% interest, with a chart, and let me change the deposit, the rate and the number of years.",
+ "model": "sonnet",
+ "recordedAt": "2026-10-09T06:43:42.370Z",
+ "chunks": [
+  {
+   "t": 0,
+   "text": "{\"version\":\""
+  },
+  {
+   "t": 350,
+   "text": "1.0\",\"state\":{\""
+  },
+  {
+   "t": 350,
+   "text": "deposit\":300,\"r"
+  },
+  {
+   "t": 350,
+   "text": "ate\":5,\"years\":10"
+  },
+  {
+   "t": 350,
+   "text": "},\""
+  },
+  {
+   "t": 350,
+   "text": "ui\":{\"type"
+  },
+  {
+   "t": 350,
+   "text": "\":\"growth-projection\",\""
+  },
+  {
+   "t": 350,
+   "text": "props"
+  },
+  {
+   "t": 350,
+   "text": "\":{\"title\":\"Sav"
+  },
+  {
+   "t": 350,
+   "text": "ings growth\",\"subtitle"
+  },
+  {
+   "t": 350,
+   "text": "\":\"Sa"
+  },
+  {
+   "t": 367,
+   "text": "ving every"
+  },
+  {
+   "t": 399,
+   "text": " month,"
+  },
+  {
+   "t": 795,
+   "text": " compounded"
+  },
+  {
+   "t": 795,
+   "text": " monthly\",\"ver"
+  },
+  {
+   "t": 795,
+   "text": "dict\":{\"text\":\""
+  },
+  {
+   "t": 795,
+   "text": "Saving $300 a month"
+  },
+  {
+   "t": 795,
+   "text": " at 5% for"
+  },
+  {
+   "t": 795,
+   "text": " 10 years buil"
+  },
+  {
+   "t": 795,
+   "text": "ds a healthy n"
+  },
+  {
+   "t": 795,
+   "text": "est egg. Ad"
+  },
+  {
+   "t": 796,
+   "text": "just the s"
+  },
+  {
+   "t": 796,
+   "text": "liders to expl"
+  },
+  {
+   "t": 796,
+   "text": "ore.\",\"status\":\"good"
+  },
+  {
+   "t": 800,
+   "text": "\"},\"currency\":\"US"
+  },
+  {
+   "t": 1147,
+   "text": "D\",\"initial\":0,\""
+  },
+  {
+   "t": 1147,
+   "text": "deposit\":\""
+  },
+  {
+   "t": 1147,
+   "text": "{state.deposit}\",\""
+  },
+  {
+   "t": 1147,
+   "text": "rate\":\"{state.r"
+  },
+  {
+   "t": 1147,
+   "text": "ate}\",\"years\":\"{state"
+  },
+  {
+   "t": 1147,
+   "text": ".years}\",\"compounding\":"
+  },
+  {
+   "t": 1147,
+   "text": "\"monthly\"},\"b"
+  },
+  {
+   "t": 1148,
+   "text": "ind\":\"{state.depos"
+  },
+  {
+   "t": 1148,
+   "text": "it}\",\"on_ratech"
+  },
+  {
+   "t": 1148,
+   "text": "ange\":{\"action"
+  },
+  {
+   "t": 1169,
+   "text": "\":\"set\",\"target\":\"r"
+  },
+  {
+   "t": 1202,
+   "text": "ate\",\"value\":\"{event"
+  },
+  {
+   "t": 1602,
+   "text": "}\"},\"on_year"
+  },
+  {
+   "t": 1603,
+   "text": "schange\":{\"action\":\""
+  },
+  {
+   "t": 1603,
+   "text": "set\",\"target\":\"years\",\"value"
+  },
+  {
+   "t": 1603,
+   "text": "\":\"{event}\"}}"
+  },
+  {
+   "t": 1603,
+   "text": "}"
+  }
+ ]
+}

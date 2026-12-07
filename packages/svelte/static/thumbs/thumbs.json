@@ -1,0 +1,462 @@
+[
+	{
+		"id": "menu-order",
+		"title": "Menu order",
+		"caption": "A cafe menu with a cart.",
+		"group": "Do",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-menu-order",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-bill-splitter",
+		"title": "Split the bill",
+		"caption": "Dinner for 4 came to $186.40. Help me split it with tip, and let me adjust who had drinks.",
+		"group": "Do",
+		"tag": "Recorded",
+		"href": "/live?s=bill-splitter",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-tokyo-trip",
+		"title": "Plan 5 days in Tokyo",
+		"caption": "Plan a 5-day trip to Tokyo for me. Lay it out day by day so I can tick things off as I go, let me add my own stops, and keep a running total of what I've spent.",
+		"group": "Do",
+		"tag": "Recorded",
+		"href": "/live?s=tokyo-trip",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-lisbon-walk",
+		"title": "Walk to the castle",
+		"caption": "Show me on a map a walking route from Rossio station to Sao Jorge Castle in Lisbon, with the turns (approximate)",
+		"group": "Do",
+		"tag": "Recorded",
+		"href": "/live?s=lisbon-walk",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-coffee-nearby",
+		"title": "Coffee nearby",
+		"caption": "Find quiet coffee shops with wifi near Baixa in Lisbon, with ratings and distance (sample places)",
+		"group": "Do",
+		"tag": "Recorded",
+		"href": "/live?s=coffee-nearby",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-desk-deals",
+		"title": "Desk gear deals",
+		"caption": "Show me deals on home office gear I can filter and compare (sample products)",
+		"group": "Do",
+		"tag": "Recorded",
+		"href": "/live?s=desk-deals",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "booking",
+		"title": "Table booking",
+		"caption": "Party, day and time, then book.",
+		"group": "Do",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-booking",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "comparison-layout",
+		"title": "Side by side",
+		"caption": "Laptops, best cells marked.",
+		"group": "Do",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-comparison-layout",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "recipe",
+		"title": "Recipe",
+		"caption": "Servings that rescale.",
+		"group": "Do",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-recipe",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-savings-calculator",
+		"title": "Watch savings grow",
+		"caption": "I can save $300 a month. Show me how that grows over 10 years at 5% interest, with a chart, and let me change the deposit, the rate and the number of years.",
+		"group": "Learn",
+		"tag": "Recorded",
+		"href": "/live?s=savings-calculator",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-flashcards",
+		"title": "Spanish flashcards",
+		"caption": "Make me a short deck of beginner Spanish flip cards. Let me flip each one, mark whether I knew it, and keep score of how many I got right.",
+		"group": "Learn",
+		"tag": "Recorded",
+		"href": "/live?s=flashcards",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-plane-3d",
+		"title": "See a plane in 3D",
+		"caption": "Show me a plane in 3D. Label five of its main parts with a short note on what each one does, and start with the cockpit open.",
+		"group": "Learn",
+		"tag": "Recorded",
+		"href": "/live?s=plane-3d",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-ocean-docs",
+		"title": "Ocean documentaries",
+		"caption": "Recommend 6 ocean documentaries with ratings and running time (sample titles)",
+		"group": "Learn",
+		"tag": "Recorded",
+		"href": "/live?s=ocean-docs",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-memory-match",
+		"title": "Memory match",
+		"caption": "Make me a memory match game pairing Spanish animal words with their emoji",
+		"group": "Play",
+		"tag": "Recorded",
+		"href": "/live?s=memory-match",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-word-guess",
+		"title": "Guess the word",
+		"caption": "Make me a 5-letter word guessing game about space, with a hint",
+		"group": "Play",
+		"tag": "Recorded",
+		"href": "/live?s=word-guess",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-space-trivia",
+		"title": "Space trivia",
+		"caption": "Quiz me with 6 space trivia questions, and explain each answer",
+		"group": "Play",
+		"tag": "Recorded",
+		"href": "/live?s=space-trivia",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-tic-tac-toe",
+		"title": "Tic-tac-toe",
+		"caption": "Let's play tic-tac-toe against you, I'm X, medium difficulty",
+		"group": "Play",
+		"tag": "Recorded",
+		"href": "/live?s=tic-tac-toe",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-focus-music",
+		"title": "Focus music",
+		"caption": "Make me a focus music player with a few calm tracks",
+		"group": "Play",
+		"tag": "Recorded",
+		"href": "/live?s=focus-music",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-sales-dashboard",
+		"title": "Executive dashboard",
+		"caption": "Give me an executive dashboard for this quarter so far: revenue, margin, cash runway, pipeline, and what needs my attention.",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=sales-dashboard",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-hiit-workout",
+		"title": "20-minute HIIT",
+		"caption": "Give me a 20-minute HIIT workout I can do at home. Walk me through it one exercise at a time, show how far along I am, and let me set how long each work interval is.",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=hiit-workout",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-meal-plan",
+		"title": "High-protein week",
+		"caption": "Create a high-protein meal plan for the week. Let me swap meals in and out, set how many people I'm cooking for, and keep a shopping list that updates with the plan.",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=meal-plan",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-habit-tracker",
+		"title": "Habit tracker",
+		"caption": "Track my habits this week: reading, running, water and sleep, each with a weekly target",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=habit-tracker",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-focus-timer",
+		"title": "Focus timer",
+		"caption": "Make me a pomodoro focus timer: 25 minutes focus, 5 minute breaks, 4 rounds, goal of 6 today",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=focus-timer",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-idea-notes",
+		"title": "Idea notes",
+		"caption": "Give me a notepad for ideas with tags, start with a few sample notes",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=idea-notes",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-my-week",
+		"title": "My week",
+		"caption": "Lay out my week on a calendar: work blocks, the gym three times and family dinner on Sunday",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=my-week",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-team-sync",
+		"title": "Team sync agenda",
+		"caption": "Draft a 30-minute weekly team meeting agenda starting at 10:00, with timed items and owners",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=team-sync",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-lisbon-weather",
+		"title": "Lisbon weather",
+		"caption": "Show me a 7-day weather forecast for Lisbon with highs, lows and chance of rain (sample data)",
+		"group": "Track",
+		"tag": "Recorded",
+		"href": "/live?s=lisbon-weather",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "order-status",
+		"title": "Order tracking",
+		"caption": "Where your order is.",
+		"group": "Track",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-order-status",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "mission-control",
+		"title": "Mission control",
+		"caption": "Clocks, gauges and logs.",
+		"group": "Track",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-mission-control",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "classic",
+		"title": "Pocket boards",
+		"caption": "A company snapshot in cards.",
+		"group": "Track",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-classic",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "choice-cards",
+		"title": "Choice cards",
+		"caption": "A flow step asked with cards.",
+		"group": "Flows",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-choice-cards",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "flow",
+		"title": "Form flow",
+		"caption": "Validate, confirm, submit.",
+		"group": "Flows",
+		"tag": "Widget demo",
+		"href": "/live?s=demo-flow",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-heart-pump",
+		"title": "How a heart pumps",
+		"caption": "How does the heart pump blood? Show me the two sides and the valves, and let me change the heart rate.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=heart-pump",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-bike-gears",
+		"title": "How bike gears work",
+		"caption": "How do bike gears work? Show me the drivetrain and let me change the gear and my cadence.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=bike-gears",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-iso-engine",
+		"title": "Inside a piston engine",
+		"caption": "Show me how a one-cylinder piston engine moves, with an engine speed slider",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=iso-engine",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-jet-engine",
+		"title": "Inside a jet engine",
+		"caption": "How does a jet engine work? Show me inside one and let me change the throttle.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=jet-engine",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-rocket-engine",
+		"title": "Inside a rocket engine",
+		"caption": "How does a rocket engine work? Show me inside one and let me throttle it.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=rocket-engine",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-ion-thruster",
+		"title": "How a plasma thruster works",
+		"caption": "How does a plasma thruster work? Show me inside and let me change the grid voltage and the xenon flow.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=ion-thruster",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-tokamak",
+		"title": "How a fusion reactor works",
+		"caption": "How does a fusion reactor work? Show me a tokamak cut open and let me change the plasma current and the heating.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=tokamak",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-fission-reactor",
+		"title": "How a nuclear fission reactor works",
+		"caption": "How does a nuclear reactor make electricity? Show me the plant and let me move the control rods and the pump speed.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=fission-reactor",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-particle-collider",
+		"title": "How a particle collider works",
+		"caption": "How does a particle collider work? Show me the beams, the magnets and the detector, and let me change the beam energy.",
+		"group": "Drawings",
+		"tag": "Recorded",
+		"href": "/live?s=particle-collider",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-refund-approval",
+		"title": "Approve a refund",
+		"caption": "A customer wants a $240 refund on order 4821 because it arrived three days late. Show me what you checked, and let me approve or deny it before you issue anything.",
+		"group": "For business",
+		"tag": "Recorded",
+		"href": "/live?s=refund-approval",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-incident-rollback",
+		"title": "Roll back a bad deploy",
+		"caption": "Checkout errors jumped about ten minutes ago. What changed, and can we roll back?",
+		"group": "For business",
+		"tag": "Recorded",
+		"href": "/live?s=incident-rollback",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-return-exchange",
+		"title": "Swap a size",
+		"caption": "The trail runners from my last order are too small. Can I swap them for a bigger size, or just get my money back?",
+		"group": "For business",
+		"tag": "Recorded",
+		"href": "/live?s=return-exchange",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-book-appointment",
+		"title": "Book a haircut",
+		"caption": "Book me a haircut with Sam next week, after 5pm if possible.",
+		"group": "For business",
+		"tag": "Recorded",
+		"href": "/live?s=book-appointment",
+		"w": 800,
+		"h": 600
+	},
+	{
+		"id": "live-quote-builder",
+		"title": "Draft a client quote",
+		"caption": "Draft a quote for Fernhill Bakery: a five-page website, a logo refresh and a year of hosting, with 10% off if they pay upfront.",
+		"group": "For business",
+		"tag": "Recorded",
+		"href": "/live?s=quote-builder",
+		"w": 800,
+		"h": 600
+	}
+]

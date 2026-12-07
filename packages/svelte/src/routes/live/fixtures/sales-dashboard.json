@@ -1,0 +1,825 @@
+{
+ "id": "sales-dashboard",
+ "title": "Executive dashboard",
+ "prompt": "Give me an executive dashboard for this quarter so far: revenue, margin, cash runway, pipeline, and what needs my attention.",
+ "model": "opus",
+ "recordedAt": "2026-10-23T18:07:16.053Z",
+ "chunks": [
+  {
+   "t": 0,
+   "text": "{\"version\":\"1.0"
+  },
+  {
+   "t": 31,
+   "text": "\",\"state\":{},\"ui"
+  },
+  {
+   "t": 145,
+   "text": "\":{\"type\":\"exec"
+  },
+  {
+   "t": 145,
+   "text": "-dashboard\",\"props\":"
+  },
+  {
+   "t": 177,
+   "text": "{\"title\":\"Q4"
+  },
+  {
+   "t": 232,
+   "text": " 2026 to date\",\"sub"
+  },
+  {
+   "t": 277,
+   "text": "title\":\"Oct"
+  },
+  {
+   "t": 329,
+   "text": " 1 to Oct "
+  },
+  {
+   "t": 376,
+   "text": "23 · day 23 of"
+  },
+  {
+   "t": 428,
+   "text": " 92 · sample data\",\""
+  },
+  {
+   "t": 546,
+   "text": "verdict\":{\"text\":"
+  },
+  {
+   "t": 546,
+   "text": "\"Revenue is ah"
+  },
+  {
+   "t": 578,
+   "text": "ead of pace at $3."
+  },
+  {
+   "t": 741,
+   "text": "1M (32% of target),"
+  },
+  {
+   "t": 741,
+   "text": " but margin is 1.6"
+  },
+  {
+   "t": 741,
+   "text": " pts under goal and two"
+  },
+  {
+   "t": 778,
+   "text": " large deals slipped.\",\""
+  },
+  {
+   "t": 879,
+   "text": "status\":\"warn\"},\""
+  },
+  {
+   "t": 879,
+   "text": "showRefresh\":false,"
+  },
+  {
+   "t": 935,
+   "text": "\"kpis\":[{\""
+  },
+  {
+   "t": 1335,
+   "text": "label\":\"Revenue Q"
+  },
+  {
+   "t": 1335,
+   "text": "TD\",\"value\":\"$3"
+  },
+  {
+   "t": 1372,
+   "text": ".1M\",\"delta\":\""
+  },
+  {
+   "t": 1372,
+   "text": "+12%\",\"trend\":\""
+  },
+  {
+   "t": 1372,
+   "text": "up\",\"compareLabel\":"
+  },
+  {
+   "t": 1373,
+   "text": "\"vs Q3 day"
+  },
+  {
+   "t": 1373,
+   "text": " 23 · p"
+  },
+  {
+   "t": 1373,
+   "text": "ace 25%\",\"status\":\""
+  },
+  {
+   "t": 1373,
+   "text": "success\",\"target\":\"$9."
+  },
+  {
+   "t": 1373,
+   "text": "6M\",\"progress\":32,"
+  },
+  {
+   "t": 1373,
+   "text": "\"sparkline\":[0"
+  },
+  {
+   "t": 1373,
+   "text": ".52,1.43,2"
+  },
+  {
+   "t": 1374,
+   "text": ".41,3.1]},"
+  },
+  {
+   "t": 1374,
+   "text": "{\"label\":\"Gross"
+  },
+  {
+   "t": 1374,
+   "text": " margin\",\"value\":\"61."
+  },
+  {
+   "t": 1375,
+   "text": "4%\",\"delta\":\"-"
+  },
+  {
+   "t": 1375,
+   "text": "1.2 pts\",\"tr"
+  },
+  {
+   "t": 1376,
+   "text": "end\":\"down\",\"compareL"
+  },
+  {
+   "t": 1376,
+   "text": "abel\":\"vs Q"
+  },
+  {
+   "t": 1376,
+   "text": "3 · goal 63."
+  },
+  {
+   "t": 1392,
+   "text": "0%\",\"status\":\"warning"
+  },
+  {
+   "t": 1439,
+   "text": "\",\"target\":\"63.0%"
+  },
+  {
+   "t": 1489,
+   "text": "\",\"progress\":97,\"s"
+  },
+  {
+   "t": 1539,
+   "text": "parkline\":[62.6"
+  },
+  {
+   "t": 1590,
+   "text": ",62.1,61.8"
+  },
+  {
+   "t": 1640,
+   "text": ",61.4]},{\""
+  },
+  {
+   "t": 1690,
+   "text": "label\":\"Cash runway"
+  },
+  {
+   "t": 1739,
+   "text": "\",\"value\":\"19 mo"
+  },
+  {
+   "t": 1789,
+   "text": "\",\"delta\":\"-1 "
+  },
+  {
+   "t": 1841,
+   "text": "mo\",\"trend\":\"down"
+  },
+  {
+   "t": 1890,
+   "text": "\",\"compareLabel\":\""
+  },
+  {
+   "t": 1940,
+   "text": "$18.4M cash ·"
+  },
+  {
+   "t": 1990,
+   "text": " $970K burn/mo"
+  },
+  {
+   "t": 2176,
+   "text": "\",\"status\":\"normal\",\"s"
+  },
+  {
+   "t": 2176,
+   "text": "parkline\":[21,20"
+  },
+  {
+   "t": 2182,
+   "text": ",20,19]},{\""
+  },
+  {
+   "t": 2193,
+   "text": "label\":\"Open pipe"
+  },
+  {
+   "t": 2240,
+   "text": "line\",\"value\":\"$14."
+  },
+  {
+   "t": 2317,
+   "text": "2M\",\"delta\":\"+"
+  },
+  {
+   "t": 2343,
+   "text": "8%\",\"trend\":\"up"
+  },
+  {
+   "t": 2392,
+   "text": "\",\"compareLabel\":\""
+  },
+  {
+   "t": 2441,
+   "text": "2.2x coverage v"
+  },
+  {
+   "t": 2495,
+   "text": "s 3.0x goal"
+  },
+  {
+   "t": 2544,
+   "text": "\",\"status\":\"warning\",\"target"
+  },
+  {
+   "t": 2595,
+   "text": "\":\"3.0x\",\"prog"
+  },
+  {
+   "t": 2640,
+   "text": "ress\":73,\"spark"
+  },
+  {
+   "t": 2694,
+   "text": "line\":[13.1,13"
+  },
+  {
+   "t": 2742,
+   "text": ".6,14.4,14"
+  },
+  {
+   "t": 2794,
+   "text": ".2]}],\"prima"
+  },
+  {
+   "t": 2841,
+   "text": "ryChart\":{\"title\":"
+  },
+  {
+   "t": 2891,
+   "text": "\"Weekly revenue"
+  },
+  {
+   "t": 2941,
+   "text": " vs target pace ($M"
+  },
+  {
+   "t": 2991,
+   "text": ")\",\"type\":\"bar\",\""
+  },
+  {
+   "t": 3043,
+   "text": "data\":[{\"label\":\""
+  },
+  {
+   "t": 3095,
+   "text": "Oct 1–4\",\""
+  },
+  {
+   "t": 3142,
+   "text": "series\":{\"Actual\":"
+  },
+  {
+   "t": 3192,
+   "text": "0.52,\"Target p"
+  },
+  {
+   "t": 3242,
+   "text": "ace\":0.42}},{"
+  },
+  {
+   "t": 3291,
+   "text": "\"label\":\"Oct "
+  },
+  {
+   "t": 3341,
+   "text": "5–11\",\"series\":{\""
+  },
+  {
+   "t": 3396,
+   "text": "Actual\":0.91,"
+  },
+  {
+   "t": 3447,
+   "text": "\"Target pace\":0."
+  },
+  {
+   "t": 3493,
+   "text": "73}},{\"label\":\""
+  },
+  {
+   "t": 3543,
+   "text": "Oct 12–18\",\""
+  },
+  {
+   "t": 3595,
+   "text": "series\":{\"Actual\":"
+  },
+  {
+   "t": 3651,
+   "text": "0.98,\"Target p"
+  },
+  {
+   "t": 3699,
+   "text": "ace\":0.73}},{"
+  },
+  {
+   "t": 3744,
+   "text": "\"label\":\"Oct "
+  },
+  {
+   "t": 3793,
+   "text": "19–23\",\"series\":{\""
+  },
+  {
+   "t": 3842,
+   "text": "Actual\":0.69,"
+  },
+  {
+   "t": 3894,
+   "text": "\"Target pace\":0."
+  },
+  {
+   "t": 3941,
+   "text": "52}}]},\"charts"
+  },
+  {
+   "t": 3991,
+   "text": "\":[{\"title\":\""
+  },
+  {
+   "t": 4042,
+   "text": "Pipeline by stage "
+  },
+  {
+   "t": 4092,
+   "text": "($M)\",\"type\":\"don"
+  },
+  {
+   "t": 4142,
+   "text": "ut\",\"data\":[{\"label"
+  },
+  {
+   "t": 4192,
+   "text": "\":\"Discovery\",\"value"
+  },
+  {
+   "t": 4243,
+   "text": "\":4.8},{\"label"
+  },
+  {
+   "t": 4294,
+   "text": "\":\"Proposal\",\"value"
+  },
+  {
+   "t": 4341,
+   "text": "\":5.1},{\"label"
+  },
+  {
+   "t": 4398,
+   "text": "\":\"Negotiation\",\""
+  },
+  {
+   "t": 4445,
+   "text": "value\":3},{\"label\":"
+  },
+  {
+   "t": 4493,
+   "text": "\"Commit\",\"value\":1"
+  },
+  {
+   "t": 4543,
+   "text": ".3}]},{\"title"
+  },
+  {
+   "t": 4592,
+   "text": "\":\"Revenue QT"
+  },
+  {
+   "t": 4643,
+   "text": "D by segment ($M)"
+  },
+  {
+   "t": 4692,
+   "text": "\",\"type\":\"bar\",\"data"
+  },
+  {
+   "t": 4744,
+   "text": "\":[{\"label\":\""
+  },
+  {
+   "t": 4794,
+   "text": "Enterprise\",\"value\":1"
+  },
+  {
+   "t": 4844,
+   "text": ".86},{\"label\":\""
+  },
+  {
+   "t": 4893,
+   "text": "Mid-market\",\"value\":"
+  },
+  {
+   "t": 4943,
+   "text": "0.87},{\"label\":"
+  },
+  {
+   "t": 4993,
+   "text": "\"SMB\",\"value\":0"
+  },
+  {
+   "t": 5043,
+   "text": ".37}]}],\"activ"
+  },
+  {
+   "t": 5091,
+   "text": "ityTitle\":\"Need"
+  },
+  {
+   "t": 5143,
+   "text": "s your attention\",\"activity\":"
+  },
+  {
+   "t": 5198,
+   "text": "[{\"time\":\"O"
+  },
+  {
+   "t": 5255,
+   "text": "ct 23\",\"label\":\""
+  },
+  {
+   "t": 5293,
+   "text": "Halvorsen Freight"
+  },
+  {
+   "t": 5351,
+   "text": " ($1.2M) sl"
+  },
+  {
+   "t": 5392,
+   "text": "ipped from Commit to"
+  },
+  {
+   "t": 5443,
+   "text": " Negotiation: legal w"
+  },
+  {
+   "t": 5495,
+   "text": "ants a revised liability cap"
+  },
+  {
+   "t": 5644,
+   "text": "\",\"actor\":\"Dana"
+  },
+  {
+   "t": 5644,
+   "text": " Ruiz, VP"
+  },
+  {
+   "t": 5644,
+   "text": " Sales\",\"category\":\""
+  },
+  {
+   "t": 5692,
+   "text": "Pipeline\",\"severity\":"
+  },
+  {
+   "t": 5742,
+   "text": "\"destructive\"},{\""
+  },
+  {
+   "t": 5798,
+   "text": "time\":\"Oct 17"
+  },
+  {
+   "t": 5852,
+   "text": "\",\"label\":\"Two senior"
+  },
+  {
+   "t": 5909,
+   "text": " engineering offers await"
+  },
+  {
+   "t": 5942,
+   "text": " your sign-off; adds"
+  },
+  {
+   "t": 5995,
+   "text": " $40K a month to burn"
+  },
+  {
+   "t": 6042,
+   "text": "\",\"actor\":\"Priya"
+  },
+  {
+   "t": 6094,
+   "text": " Nair, CPO\",\""
+  },
+  {
+   "t": 6145,
+   "text": "category\":\"Cash\",\"sever"
+  },
+  {
+   "t": 6194,
+   "text": "ity\":\"warning\"},{"
+  },
+  {
+   "t": 6244,
+   "text": "\"time\":\"Oct "
+  },
+  {
+   "t": 6293,
+   "text": "21\",\"label\":\"Bright"
+  },
+  {
+   "t": 6343,
+   "text": "water Health ($640K"
+  },
+  {
+   "t": 6395,
+   "text": ") pushed its signing to"
+  },
+  {
+   "t": 6442,
+   "text": " the January budget cycle\",\""
+  },
+  {
+   "t": 6495,
+   "text": "actor\":\"Dana"
+  },
+  {
+   "t": 6553,
+   "text": " Ruiz, VP"
+  },
+  {
+   "t": 6596,
+   "text": " Sales\",\"category\":\"P"
+  },
+  {
+   "t": 6645,
+   "text": "ipeline\",\"severity\":\""
+  },
+  {
+   "t": 6698,
+   "text": "warning\"},{\"time\":"
+  },
+  {
+   "t": 6744,
+   "text": "\"Oct 22\",\"label"
+  },
+  {
+   "t": 6793,
+   "text": "\":\"Cloud hos"
+  },
+  {
+   "t": 6843,
+   "text": "ting bill up 18% month"
+  },
+  {
+   "t": 6910,
+   "text": " over month, the main drag on"
+  },
+  {
+   "t": 6952,
+   "text": " gross margin\",\"actor\":"
+  },
+  {
+   "t": 7002,
+   "text": "\"Mateo Iq"
+  },
+  {
+   "t": 7055,
+   "text": "bal, CFO\",\"category"
+  },
+  {
+   "t": 7096,
+   "text": "\":\"Margin\",\"severity"
+  },
+  {
+   "t": 7142,
+   "text": "\":\"warning\"},{\""
+  },
+  {
+   "t": 7195,
+   "text": "time\":\"Oct 20"
+  },
+  {
+   "t": 7243,
+   "text": "\",\"label\":\"Pipe"
+  },
+  {
+   "t": 7303,
+   "text": "line coverage at 2."
+  },
+  {
+   "t": 7367,
+   "text": "2x against a 3x go"
+  },
+  {
+   "t": 7408,
+   "text": "al; 9 new enter"
+  },
+  {
+   "t": 7463,
+   "text": "prise opportunities needed"
+  },
+  {
+   "t": 7496,
+   "text": "\",\"actor\":\"Reven"
+  },
+  {
+   "t": 7543,
+   "text": "ue Ops\",\"category\":\""
+  },
+  {
+   "t": 7595,
+   "text": "Pipeline\",\"severity"
+  },
+  {
+   "t": 7644,
+   "text": "\":\"warning\"}],\""
+  },
+  {
+   "t": 7696,
+   "text": "table\":{\"title\":\""
+  },
+  {
+   "t": 7745,
+   "text": "Largest open deals\",\"columns"
+  },
+  {
+   "t": 7793,
+   "text": "\":[{\"header\":\""
+  },
+  {
+   "t": 7843,
+   "text": "Account\",\"accessorKey\":"
+  },
+  {
+   "t": 7893,
+   "text": "\"account\"},{\"header\":"
+  },
+  {
+   "t": 7944,
+   "text": "\"Stage\",\"accessor"
+  },
+  {
+   "t": 7995,
+   "text": "Key\":\"stage\"},"
+  },
+  {
+   "t": 8052,
+   "text": "{\"header\":\"Value\",\""
+  },
+  {
+   "t": 8140,
+   "text": "accessorKey\":\"value"
+  },
+  {
+   "t": 8143,
+   "text": "\",\"align\":\"right\"},{"
+  },
+  {
+   "t": 8193,
+   "text": "\"header\":\"Close\",\"acc"
+  },
+  {
+   "t": 8244,
+   "text": "essorKey\":\"close\""
+  },
+  {
+   "t": 8295,
+   "text": "}],\"rows\":[{"
+  },
+  {
+   "t": 8347,
+   "text": "\"account\":\"Halvor"
+  },
+  {
+   "t": 8394,
+   "text": "sen Freight\",\"stage"
+  },
+  {
+   "t": 8448,
+   "text": "\":\"Negotiation\",\""
+  },
+  {
+   "t": 8493,
+   "text": "value\":\"$1.2M"
+  },
+  {
+   "t": 8543,
+   "text": "\",\"close\":\"Dec\""
+  },
+  {
+   "t": 8601,
+   "text": "},{\"account\":\"Br"
+  },
+  {
+   "t": 8662,
+   "text": "ightwater Health\",\"stage"
+  },
+  {
+   "t": 8698,
+   "text": "\":\"Proposal\",\"value"
+  },
+  {
+   "t": 8743,
+   "text": "\":\"$640K\",\"close\":"
+  },
+  {
+   "t": 8795,
+   "text": "\"Jan\"},{\""
+  },
+  {
+   "t": 8849,
+   "text": "account\":\"Ostrava"
+  },
+  {
+   "t": 8894,
+   "text": " Metals\",\"stage\":\""
+  },
+  {
+   "t": 8944,
+   "text": "Commit\",\"value\":\"$"
+  },
+  {
+   "t": 9002,
+   "text": "520K\",\"close\":\"N"
+  },
+  {
+   "t": 9052,
+   "text": "ov\"},{\"account\":\""
+  },
+  {
+   "t": 9093,
+   "text": "Linden & Marsh"
+  },
+  {
+   "t": 9148,
+   "text": "\",\"stage\":\"Negot"
+  },
+  {
+   "t": 9198,
+   "text": "iation\",\"value\":\"$480"
+  },
+  {
+   "t": 9247,
+   "text": "K\",\"close\":\"Nov"
+  },
+  {
+   "t": 9298,
+   "text": "\"},{\"account\":\""
+  },
+  {
+   "t": 9343,
+   "text": "Corvid Analytics\",\""
+  },
+  {
+   "t": 9395,
+   "text": "stage\":\"Commit\",\""
+  },
+  {
+   "t": 9444,
+   "text": "value\":\"$390K\",\"close"
+  },
+  {
+   "t": 9499,
+   "text": "\":\"Dec\"}]"
+  },
+  {
+   "t": 9543,
+   "text": "}}}}"
+  }
+ ]
+}

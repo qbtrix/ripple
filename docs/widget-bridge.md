@@ -1,9 +1,8 @@
-<!-- @file docs/widget-bridge.md
-     @description Host contract for the widget capability bridge
-       (`invoke_tool/v1`) between a sandboxed `mode=srcdoc` embed and its host.
-     @created 2026-08-25 — T1 of the widget capability bridge arc.
-     @changes
-       - Initial creation: wire protocol, host MUSTs, shim API, limits. -->
+<!-- docs/widget-bridge.md: host contract for the widget capability bridge
+     (`invoke_tool/v1`) between a sandboxed `mode=srcdoc` embed and its host:
+     the wire protocol, what a host MUST do, the in-frame shim API and its
+     limits. Repo-only on purpose: the site docs and the `embed` manifest entry
+     do not advertise `paw.invokeTool` to authoring agents until a host ships. -->
 
 # Widget capability bridge (`invoke_tool/v1`)
 
@@ -20,6 +19,19 @@ that allowlist is empty, the bridge does nothing.
 Ripple ships the widget half: the wire types, the guards, and the shim injected
 into the srcdoc. **The host half lives in the host application** and must follow
 the contract below.
+
+## Where the code lives
+
+| Piece | File | Package |
+|---|---|---|
+| Wire types, guards, `WidgetBridgeHost` contract | `packages/core/src/core/widget-bridge-protocol.ts` | `@ripple-ui/core` |
+| In-frame shim and `buildWidgetBridgeShimScript` | `packages/core/src/core/widget-bridge-shim.ts` | `@ripple-ui/core` |
+| srcdoc composition, token mint / attach / revoke | `packages/svelte/src/lib/widgets/media/Embed.svelte` | `@ripple-ui/svelte` |
+
+The protocol and the shim have no framework dependency, so they sit in the
+engine. `@ripple-ui/svelte` re-exports every name, and a Svelte host imports
+them from there alongside `Ripple`; a non-Svelte host can import the same names
+from `@ripple-ui/core`.
 
 ---
 
@@ -96,7 +108,7 @@ reach: a spec is JSON, and JSON cannot carry a function, so only the host can
 mint a token. If no host publishes a bridge, `mode=srcdoc` embeds render exactly
 as they always have, with no shim injected. **The bridge is opt-in per host.**
 
-`Embed.svelte` calls `connect()` once at mount, calls `attach()` with the
+`Embed.svelte` (the `embed` widget in `@ripple-ui/svelte`) calls `connect()` once at mount, calls `attach()` with the
 iframe's `contentWindow`, and calls `revoke()` in `onDestroy`. Revocation is
 synchronous with teardown, so a torn-down widget's token stops working
 immediately.

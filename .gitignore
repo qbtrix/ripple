@@ -6,8 +6,16 @@ dist
 .vercel
 .netlify
 .wrangler
-/.svelte-kit
 /build
+# `/.svelte-kit` was root-anchored when the repo was a single package; the
+# generated dir now lives inside the Svelte package.
+.svelte-kit
+# svelte-package emits declarations for test files too; CommandPalette.test.ts
+# imports the teardown drain from test-setup.ts, which drags a stray .d.ts next
+# to it on every build.
+packages/svelte/src/test-setup.d.ts
+# Same for the docs nav, which lib/site/docs imports from src/docs.
+packages/svelte/src/docs/_nav.d.ts
 
 # OS
 .DS_Store
@@ -36,3 +44,21 @@ vite.config.ts.timestamp-*
 
 # kb-go local store (stray — canonical store is ~/.knowledge-base/)
 .knowledge-base/
+
+# Copied from the repo root by packages/core prepack.
+/packages/core/THIRD_PARTY_NOTICES.md
+# Tarballs from `bun run pack:release`.
+/release/
+
+# Built by `bun run build:page-audit` (part of build:site) from src/lib/build/page-audit.entry.ts
+packages/svelte/static/page-audit.js
+
+# examples/smoke.mjs screenshots
+/smoke-out/
+
+# examples/react build output and its local install
+/examples/react/dist/
+/examples/react/node_modules/
+# Copied from the repo root and packages/svelte by pack-release.
+/packages/embed/THIRD_PARTY_NOTICES.md
+/packages/embed/NOTICE

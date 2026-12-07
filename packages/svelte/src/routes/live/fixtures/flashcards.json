@@ -1,0 +1,225 @@
+{
+ "id": "flashcards",
+ "title": "Spanish flashcards",
+ "prompt": "Make me a short deck of beginner Spanish flip cards. Let me flip each one, mark whether I knew it, and keep score of how many I got right.",
+ "model": "sonnet",
+ "recordedAt": "2026-10-09T06:44:06.954Z",
+ "chunks": [
+  {
+   "t": 0,
+   "text": "{\"version\":\"1."
+  },
+  {
+   "t": 25,
+   "text": "0\",\"state\":{\"score\":"
+  },
+  {
+   "t": 305,
+   "text": "0},\"ui\":{\""
+  },
+  {
+   "t": 305,
+   "text": "type\":\"flashcard-"
+  },
+  {
+   "t": 305,
+   "text": "deck\",\"props\":{\"title"
+  },
+  {
+   "t": 305,
+   "text": "\":\"Beginner Sp"
+  },
+  {
+   "t": 305,
+   "text": "anish\",\"subtitle\":"
+  },
+  {
+   "t": 305,
+   "text": "\"Flip each"
+  },
+  {
+   "t": 305,
+   "text": " card, then mark whether you"
+  },
+  {
+   "t": 305,
+   "text": " knew it\",\"cards\":["
+  },
+  {
+   "t": 325,
+   "text": "{\"front\":\"Hello"
+  },
+  {
+   "t": 359,
+   "text": "\",\"back\":\"Hola\",\""
+  },
+  {
+   "t": 392,
+   "text": "category\":\"Greetings\""
+  },
+  {
+   "t": 425,
+   "text": "},{\"front\":\"Good"
+  },
+  {
+   "t": 654,
+   "text": " morning\",\"back\":\"Bu"
+  },
+  {
+   "t": 655,
+   "text": "enos días\",\"category\":\""
+  },
+  {
+   "t": 655,
+   "text": "Greetings\"},{\"front"
+  },
+  {
+   "t": 655,
+   "text": "\":\"Thank you\",\"back"
+  },
+  {
+   "t": 655,
+   "text": "\":\"Gracias\",\"category"
+  },
+  {
+   "t": 655,
+   "text": "\":\"Greetings\"},"
+  },
+  {
+   "t": 660,
+   "text": "{\"front\":\"Please\",\""
+  },
+  {
+   "t": 695,
+   "text": "back\":\"Por favor\",\""
+  },
+  {
+   "t": 727,
+   "text": "category\":\"Greetings\""
+  },
+  {
+   "t": 761,
+   "text": "},{\"front\":\"Go"
+  },
+  {
+   "t": 794,
+   "text": "odbye\",\"back\":\""
+  },
+  {
+   "t": 829,
+   "text": "Adiós\",\"category\":\""
+  },
+  {
+   "t": 1009,
+   "text": "Greetings\"},{\"front"
+  },
+  {
+   "t": 1009,
+   "text": "\":\"Water\",\"back\":\""
+  },
+  {
+   "t": 1010,
+   "text": "Agua\",\"hint\":\""
+  },
+  {
+   "t": 1010,
+   "text": "Sounds like \\\"a"
+  },
+  {
+   "t": 1010,
+   "text": "qua\\\"\",\"category\":\""
+  },
+  {
+   "t": 1027,
+   "text": "Food and drink\"},{"
+  },
+  {
+   "t": 1060,
+   "text": "\"front\":\"Bread\",\""
+  },
+  {
+   "t": 1093,
+   "text": "back\":\"Pan\",\"category"
+  },
+  {
+   "t": 1128,
+   "text": "\":\"Food and drink\""
+  },
+  {
+   "t": 1162,
+   "text": "},{\"front\":\"Fri"
+  },
+  {
+   "t": 1194,
+   "text": "end\",\"back\":\"Amig"
+  },
+  {
+   "t": 1226,
+   "text": "o / Amiga\",\"category"
+  },
+  {
+   "t": 1364,
+   "text": "\":\"People\"},{\"front"
+  },
+  {
+   "t": 1364,
+   "text": "\":\"How"
+  },
+  {
+   "t": 1364,
+   "text": " much"
+  },
+  {
+   "t": 1364,
+   "text": " does"
+  },
+  {
+   "t": 1391,
+   "text": " it cost?\",\"back\":\""
+  },
+  {
+   "t": 1426,
+   "text": "¿Cuánto c"
+  },
+  {
+   "t": 1460,
+   "text": "uesta?\",\"category\":\""
+  },
+  {
+   "t": 1492,
+   "text": "Travel\"},{\"front"
+  },
+  {
+   "t": 1526,
+   "text": "\":\"Where is the bath"
+  },
+  {
+   "t": 1560,
+   "text": "room?\",\"back\":\""
+  },
+  {
+   "t": 1592,
+   "text": "¿Dónde está el ba"
+  },
+  {
+   "t": 1628,
+   "text": "ño?\",\"category\":\"Trav"
+  },
+  {
+   "t": 1937,
+   "text": "el\"}"
+  },
+  {
+   "t": 1937,
+   "text": "]"
+  },
+  {
+   "t": 1937,
+   "text": "},\"bind\":\"{"
+  },
+  {
+   "t": 1937,
+   "text": "state.score}\"}}"
+  }
+ ]
+}

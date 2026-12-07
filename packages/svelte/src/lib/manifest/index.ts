@@ -1,0 +1,615 @@
+// The LLM-facing manifest of every Ripple widget, aggregated into
+// dist/manifest.json (and static/manifest.json for the dev server) by
+// scripts/build-manifest.ts.
+//
+// Per-widget entries live in ./entries/<kebab-type>.ts. Adding a widget needs
+// both a new entry file AND the import + array entry below.
+//
+// The action grammar and spec envelope come from @ripple-ui/core/manifest
+// (they describe the engine) and are re-exported unchanged. So does the craft
+// data: buildManifest() stamps `data: true` on every prop core's DATA_PROPS
+// lists and carries core's reviewed `waivers`, its `intents` map and its
+// `craft` rules and lenses, so the build loop, pocketpaw and the skill read
+// one copy. The version comes from src/lib/version.ts, a
+// plain constant: this module is a client dependency (the visual editor), and
+// importing package.json here 500s `vite dev`.
+// Each entry may carry `staticSafe` (renders with JavaScript off) and a
+// runnable `pocket`; the top-level `motion` block documents the node-level
+// `motion` field.
+
+import { RIPPLE_VERSION } from '../version.js';
+
+import { manifestActions } from './actions.js';
+// ActionSpec, SpecEnvelope and specEnvelope moved to @ripple-ui/core/manifest on
+// 2026-09-27 (they describe the engine, not any widget). Re-exported so every
+// existing import from this module keeps working.
+import {
+  specEnvelope,
+  DATA_PROPS,
+  waivers,
+  craft,
+  intents,
+  type ActionSpec,
+  type SpecEnvelope,
+  type Waiver,
+  type CraftRule,
+  type Lens,
+  type Intent
+} from '@ripple-ui/core/manifest';
+export { specEnvelope, type ActionSpec, type SpecEnvelope };
+import { accordionEntry } from './entries/accordion.js';
+import { alertEntry } from './entries/alert.js';
+import { analystBarEntry } from './entries/analyst-bar.js';
+import { approvalGateEntry } from './entries/approval-gate.js';
+import { animatedBeamEntry } from './entries/animated-beam.js';
+import { apiKeyEntry } from './entries/api-key.js';
+import { appShellEntry } from './entries/app-shell.js';
+import { askUserQuestionsEntry } from './entries/ask-user-questions.js';
+import { articleMetaEntry } from './entries/article-meta.js';
+import { audioEntry } from './entries/audio.js';
+import { auditLogEntry } from './entries/audit-log.js';
+import { auroraEntry } from './entries/aurora.js';
+import { avatarEntry } from './entries/avatar.js';
+import { avatarGroupEntry } from './entries/avatar-group.js';
+import { badgeEntry } from './entries/badge.js';
+import { bentoGridEntry } from './entries/bento-grid.js';
+import { borderBeamEntry } from './entries/border-beam.js';
+import { breadcrumbEntry } from './entries/breadcrumb.js';
+import { bulkActionBarEntry } from './entries/bulk-action-bar.js';
+import { buttonEntry } from './entries/button.js';
+import { c4Entry } from './entries/c4.js';
+import { calendarEntry } from './entries/calendar.js';
+import { calloutEntry } from './entries/callout.js';
+import { cardEntry } from './entries/card.js';
+import { chartEntry } from './entries/chart.js';
+import { checkboxEntry } from './entries/checkbox.js';
+import { checkboxGroupEntry } from './entries/checkbox-group.js';
+import { chipEntry } from './entries/chip.js';
+import { citationEntry } from './entries/citation.js';
+import { coachmarkEntry } from './entries/coachmark.js';
+import { codeEntry } from './entries/code.js';
+import { codeBlockEntry } from './entries/code-block.js';
+import { codeEditorEntry } from './entries/code-editor.js';
+import { collapsibleEntry } from './entries/collapsible.js';
+import { colorPickerEntry } from './entries/color-picker.js';
+import { comboboxEntry } from './entries/combobox.js';
+import { commandPaletteEntry } from './entries/command-palette.js';
+import { commentThreadEntry } from './entries/comment-thread.js';
+import { companyHeaderEntry } from './entries/company-header.js';
+import { analyticsDashboardEntry } from './entries/analytics-dashboard.js';
+import { checklistLayoutEntry } from './entries/checklist-layout.js';
+import { comparisonLayoutEntry } from './entries/comparison-layout.js';
+import { comparisonTableEntry } from './entries/comparison-table.js';
+import { confirmDialogEntry } from './entries/confirm-dialog.js';
+import { containerEntry } from './entries/container.js';
+import { ctaEntry } from './entries/cta.js';
+import { contextMenuEntry } from './entries/context-menu.js';
+import { copyEntry } from './entries/copy.js';
+import { dashboardEntry } from './entries/dashboard.js';
+import { dashboardSlotEntry } from './entries/dashboard-slot.js';
+import { dataGridEntry } from './entries/data-grid.js';
+import { datePickerEntry } from './entries/date-picker.js';
+import { definitionListEntry } from './entries/definition-list.js';
+import { diffEntry } from './entries/diff.js';
+import { discoverCardEntry } from './entries/discover-card.js';
+import { drawingCanvasEntry } from './entries/drawing-canvas.js';
+import { dropdownMenuEntry } from './entries/dropdown-menu.js';
+import { eachEntry } from './entries/each.js';
+import { embedEntry } from './entries/embed.js';
+import { emptyStateEntry } from './entries/empty-state.js';
+import { entityDetailEntry } from './entries/entity-detail.js';
+import { bookingEntry } from './entries/booking.js';
+import { execDashboardEntry } from './entries/exec-dashboard.js';
+import { errorStateEntry } from './entries/error-state.js';
+import { faqEntry } from './entries/faq.js';
+import { featureGridEntry } from './entries/feature-grid.js';
+import { fileUploadEntry } from './entries/file-upload.js';
+import { fillGridEntry } from './entries/fill-grid.js';
+import { filterBarEntry } from './entries/filter-bar.js';
+import { flashcardEntry } from './entries/flashcard.js';
+import { flexEntry } from './entries/flex.js';
+import { followUpEntry } from './entries/follow-up.js';
+import { footerEntry } from './entries/footer.js';
+import { formEntry } from './entries/form.js';
+import { formLayoutEntry } from './entries/form-layout.js';
+import { funnelEntry } from './entries/funnel.js';
+import { ganttEntry } from './entries/gantt.js';
+import { gaugeEntry } from './entries/gauge.js';
+import { glassCardEntry } from './entries/glass-card.js';
+import { glyphGridEntry } from './entries/glyph-grid.js';
+import { gridEntry } from './entries/grid.js';
+import { headingEntry } from './entries/heading.js';
+import { heatmapEntry } from './entries/heatmap.js';
+import { heroEntry } from './entries/hero.js';
+import { highlightEntry } from './entries/highlight.js';
+import { hoverCardEntry } from './entries/hover-card.js';
+import { iconEntry } from './entries/icon.js';
+import { ifEntry } from './entries/if.js';
+import { imageEntry } from './entries/image.js';
+import { illustrationEntry } from './entries/illustration.js';
+import { inputEntry } from './entries/input.js';
+import { invoiceLayoutEntry } from './entries/invoice-layout.js';
+import { invoiceLinesEntry } from './entries/invoice-lines.js';
+import { itineraryEntry } from './entries/itinerary.js';
+import { growthProjectionEntry } from './entries/growth-projection.js';
+import { billSplitEntry } from './entries/bill-split.js';
+import { intervalWorkoutEntry } from './entries/interval-workout.js';
+import { habitTrackerEntry } from './entries/habit-tracker.js';
+import { standupBoardEntry } from './entries/standup-board.js';
+import { notesEntry } from './entries/notes.js';
+import { placeResultsEntry } from './entries/place-results.js';
+import { productGridEntry } from './entries/product-grid.js';
+import { mediaGridEntry } from './entries/media-grid.js';
+import { focusTimerEntry } from './entries/focus-timer.js';
+import { musicPlayerEntry } from './entries/music-player.js';
+import { isoSceneEntry } from './entries/iso-scene.js';
+import { figureEntry } from './entries/figure.js';
+import { flashcardDeckEntry } from './entries/flashcard-deck.js';
+import { wordGuessEntry } from './entries/word-guess.js';
+import { quizEntry } from './entries/quiz.js';
+import { memoryMatchEntry } from './entries/memory-match.js';
+import { boardGameEntry } from './entries/board-game.js';
+import { agendaEntry } from './entries/agenda.js';
+import { weekScheduleEntry } from './entries/week-schedule.js';
+import { weatherForecastEntry } from './entries/weather-forecast.js';
+import { kanbanEntry } from './entries/kanban.js';
+import { kbdEntry } from './entries/kbd.js';
+import { kvTableEntry } from './entries/kv-table.js';
+import { ledClockEntry } from './entries/led-clock.js';
+import { linkPreviewEntry } from './entries/link-preview.js';
+import { loadingEntry } from './entries/loading.js';
+import { locationPickerEntry } from './entries/location-picker.js';
+import { logoCloudEntry } from './entries/logo-cloud.js';
+import { mapEntry } from './entries/map.js';
+import { markdownEntry } from './entries/markdown.js';
+import { marketingHeroEntry } from './entries/marketing-hero.js';
+import { marqueeEntry } from './entries/marquee.js';
+import { masterDetailEntry } from './entries/master-detail.js';
+import { mealPlanEntry } from './entries/meal-plan.js';
+import { mentionEntry } from './entries/mention.js';
+import { metricEntry } from './entries/metric.js';
+import { modalEntry } from './entries/modal.js';
+import { modelViewerEntry } from './entries/model-viewer.js';
+import { motionDoc, type MotionDoc } from './motion-doc.js';
+import { multiSelectEntry } from './entries/multi-select.js';
+import { navbarEntry } from './entries/navbar.js';
+import { newsCardEntry } from './entries/news-card.js';
+import { newsletterEntry } from './entries/newsletter.js';
+import { notificationCenterEntry } from './entries/notification-center.js';
+import { numberInputEntry } from './entries/number-input.js';
+import { opsDashboardEntry } from './entries/ops-dashboard.js';
+import { orderStatusEntry } from './entries/order-status.js';
+import { menuOrderEntry } from './entries/menu-order.js';
+import { orgChartEntry } from './entries/org-chart.js';
+import { otpInputEntry } from './entries/otp-input.js';
+import { pageHeaderEntry } from './entries/page-header.js';
+import { parallaxEntry } from './entries/parallax.js';
+import { peoplePickerEntry } from './entries/people-picker.js';
+import { pipelineDashboardEntry } from './entries/pipeline-dashboard.js';
+import { permissionMatrixEntry } from './entries/permission-matrix.js';
+import { popoverEntry } from './entries/popover.js';
+import { pricingTableEntry } from './entries/pricing-table.js';
+import { progressEntry } from './entries/progress.js';
+import { progressRingEntry } from './entries/progress-ring.js';
+import { projectDashboardEntry } from './entries/project-dashboard.js';
+import { prosConsEntry } from './entries/pros-cons.js';
+import { qrEntry } from './entries/qr.js';
+import { quoteEntry } from './entries/quote.js';
+import { radioGroupEntry } from './entries/radio-group.js';
+import { rangeBarEntry } from './entries/range-bar.js';
+import { ratingEntry } from './entries/rating.js';
+import { reasoningTraceEntry } from './entries/reasoning-trace.js';
+import { recipeEntry } from './entries/recipe.js';
+import { reportLayoutEntry } from './entries/report-layout.js';
+import { revealEntry } from './entries/reveal.js';
+import { richTextEntry } from './entries/rich-text.js';
+import { richtextEntry } from './entries/richtext.js';
+import { rippleFrameEntry } from './entries/ripple-frame.js';
+import { sankeyEntry } from './entries/sankey.js';
+import { savedViewsEntry } from './entries/saved-views.js';
+import { searchEntry } from './entries/search.js';
+import { sectionEntry } from './entries/section.js';
+import { segmentedEntry } from './entries/segmented.js';
+import { seismographEntry } from './entries/seismograph.js';
+import { selectEntry } from './entries/select.js';
+import { separatorEntry } from './entries/separator.js';
+import { settingsListEntry } from './entries/settings-list.js';
+import { sheetEntry } from './entries/sheet.js';
+import { shimmerEntry } from './entries/shimmer.js';
+import { sidebarEntry } from './entries/sidebar.js';
+import { skeletonEntry } from './entries/skeleton.js';
+import { sliderEntry } from './entries/slider.js';
+import { soulStatusEntry } from './entries/soul-status.js';
+import { sourceCardEntry } from './entries/source-card.js';
+import { sourcesBarEntry } from './entries/sources-bar.js';
+import { sparklineEntry } from './entries/sparkline.js';
+import { splitEntry } from './entries/split.js';
+import { spotlightEntry } from './entries/spotlight.js';
+import { statEntry } from './entries/stat.js';
+import { statusDotEntry } from './entries/status-dot.js';
+import { stepsEntry } from './entries/steps.js';
+import { streakBarsEntry } from './entries/streak-bars.js';
+import { streamTextEntry } from './entries/stream-text.js';
+import { switchEntry } from './entries/switch.js';
+import { tableEntry } from './entries/table.js';
+import { tabsEntry } from './entries/tabs.js';
+import { testimonialEntry } from './entries/testimonial.js';
+import { terminalEntry } from './entries/terminal.js';
+import { textEntry } from './entries/text.js';
+import { textEffectEntry } from './entries/text-effect.js';
+import { textareaEntry } from './entries/textarea.js';
+import { tickerEntry } from './entries/ticker.js';
+import { timelineEntry } from './entries/timeline.js';
+import { timePickerEntry } from './entries/time-picker.js';
+import { timerEntry } from './entries/timer.js';
+import { todoListEntry } from './entries/todo-list.js';
+import { toastEntry } from './entries/toast.js';
+import { toolCallEntry } from './entries/tool-call.js';
+import { tooltipEntry } from './entries/tooltip.js';
+import { treeEntry } from './entries/tree.js';
+import { treemapEntry } from './entries/treemap.js';
+import { treeTableEntry } from './entries/tree-table.js';
+import { trendEntry } from './entries/trend.js';
+import { videoEntry } from './entries/video.js';
+import { virtualListEntry } from './entries/virtual-list.js';
+import { wizardLayoutEntry } from './entries/wizard-layout.js';
+import { workflowEntry } from './entries/workflow.js';
+
+export interface WidgetPropSpec {
+  type: string;
+  required: boolean;
+  description: string;
+  /** The prop carries the user's data (values, rows, amounts, dates); set from core's DATA_PROPS. */
+  data?: boolean;
+}
+
+/**
+ * A runnable mini-spec demonstrating realistic interaction wiring for a
+ * widget. Sibling to `example` — never a replacement for it. `example`
+ * is a liftable node; `pocket` is a complete pocket.
+ */
+export interface PocketSpec {
+  /** Optional state seed. Required if `ui` uses `bind` or reads `{state.*}`. */
+  state?: Record<string, unknown>;
+  /** The runnable widget tree. Top-level node should match (or contain) the entry's widget type. */
+  ui: WidgetManifestEntry['example'];
+}
+
+/**
+ * A named pocket variant for widgets with distinct interaction modes
+ * (e.g. form submit-with-api vs submit-with-emit). Use `pocket` for the
+ * single-variant case; reach for `pockets` only when one example genuinely
+ * cannot represent the widget's range.
+ */
+export interface NamedPocketSpec extends PocketSpec {
+  name: string;
+  description?: string;
+}
+
+export interface WidgetManifestEntry {
+  /** Canonical widget type as registered in `widgets/index.ts`. */
+  type: string;
+  /** Top-level grouping — display | layout | input | data | control | composite | overlay | research | vertical | marketing | media | interactive. */
+  category: string;
+  /**
+   * Tier-0 static-safety flag. `true` means the widget renders correctly when
+   * PRERENDERED with JavaScript OFF (csr=false): its resting/final state is
+   * fully baked into markup, it does not depend on onMount or any client-only
+   * primitive, and any animation degrades to a static frame. The Paw Sites
+   * landing renderer (ripple mode) prerenders pages, so only `staticSafe`
+   * widgets are safe to place there. Widgets that need client JS to function
+   * (e.g. an email-capture form, a cursor-tracking effect) are `false`.
+   * Absent = unspecified (treat as not-yet-audited, NOT a guarantee of safety).
+   */
+  staticSafe?: boolean;
+  /** One-line summary, < 200 chars. Long docs stay in the wiki. */
+  description: string;
+  /** Prop name → spec. Only LLM-relevant props; internal/passthrough props omitted. */
+  props: Record<string, WidgetPropSpec>;
+  /**
+   * Node-level event handlers (`on_click`, `on_change`, …). These live as
+   * siblings to `props` on the UINode, not inside `props`. See ui-spec.ts.
+   */
+  events?: Record<string, WidgetPropSpec>;
+  /**
+   * Other node-level fields specific to control-flow widgets — `condition`
+   * for `if`, `items`/`item_as`/`index_as` for `each`. Sibling to `props`.
+   */
+  nodeFields?: Record<string, WidgetPropSpec>;
+  /**
+   * A runnable UISpec node the LLM can lift as a starting point. May include
+   * sibling fields like `on_click`, `condition`, `items` alongside `props`.
+   */
+  example: {
+    type: string;
+    props?: Record<string, unknown>;
+    children?: unknown;
+    [extraNodeField: string]: unknown;
+  };
+
+  /**
+   * A complete, runnable mini-spec showing realistic interaction wiring.
+   * Present on Tier A (interactive) and Tier B (composite) widgets only.
+   * At most one of `pocket` / `pockets` may be set.
+   */
+  pocket?: PocketSpec;
+
+  /**
+   * Multiple named pockets — only when one example genuinely cannot show
+   * the widget's interaction range. Cap at 3 entries.
+   */
+  pockets?: NamedPocketSpec[];
+}
+
+
+
+export interface WidgetManifest {
+  schema: 'ripple.manifest/v1';
+  version: string;
+  generatedAt: string;
+  /**
+   * The spec envelope contract — describes how widgets compose into a
+   * complete spec. Read this BEFORE the widget catalog: the catalog
+   * documents nodes, the envelope documents the tree they live in.
+   */
+  spec: SpecEnvelope;
+  /** Grammar reference for every EventAction variant the dispatcher accepts. */
+  actions: Record<string, ActionSpec>;
+  /** LLM-facing documentation for the node-level `motion` field (RFC 12). */
+  motion: MotionDoc;
+  widgets: WidgetManifestEntry[];
+  /** Reviewed fault exceptions by widget and check id (core's craft data). */
+  waivers: readonly Waiver[];
+  /** What a visitor asks for, mapped to the widget that answers it (core's craft data). */
+  intents: readonly Intent[];
+  /** Craft rules (cited by id in prompts and critic issues) and the critic's lenses. */
+  craft: { rules: readonly CraftRule[]; lenses: readonly Lens[] };
+}
+
+
+export const manifestEntries: WidgetManifestEntry[] = [
+  accordionEntry,
+  alertEntry,
+  analystBarEntry,
+  animatedBeamEntry,
+  apiKeyEntry,
+  askUserQuestionsEntry,
+  appShellEntry,
+  articleMetaEntry,
+  auditLogEntry,
+  auroraEntry,
+  avatarEntry,
+  avatarGroupEntry,
+  badgeEntry,
+  bentoGridEntry,
+  borderBeamEntry,
+  breadcrumbEntry,
+  bulkActionBarEntry,
+  buttonEntry,
+  c4Entry,
+  calendarEntry,
+  calloutEntry,
+  cardEntry,
+  chartEntry,
+  checkboxEntry,
+  checkboxGroupEntry,
+  chipEntry,
+  citationEntry,
+  coachmarkEntry,
+  codeEntry,
+  codeBlockEntry,
+  codeEditorEntry,
+  collapsibleEntry,
+  colorPickerEntry,
+  comboboxEntry,
+  commandPaletteEntry,
+  commentThreadEntry,
+  companyHeaderEntry,
+  analyticsDashboardEntry,
+  checklistLayoutEntry,
+  comparisonLayoutEntry,
+  comparisonTableEntry,
+  confirmDialogEntry,
+  containerEntry,
+  ctaEntry,
+  contextMenuEntry,
+  copyEntry,
+  dashboardEntry,
+  dashboardSlotEntry,
+  dataGridEntry,
+  datePickerEntry,
+  definitionListEntry,
+  diffEntry,
+  discoverCardEntry,
+  dropdownMenuEntry,
+  eachEntry,
+  embedEntry,
+  emptyStateEntry,
+  entityDetailEntry,
+  execDashboardEntry,
+  errorStateEntry,
+  faqEntry,
+  featureGridEntry,
+  fileUploadEntry,
+  filterBarEntry,
+  flexEntry,
+  followUpEntry,
+  footerEntry,
+  formEntry,
+  formLayoutEntry,
+  funnelEntry,
+  ganttEntry,
+  gaugeEntry,
+  glassCardEntry,
+  gridEntry,
+  headingEntry,
+  heatmapEntry,
+  heroEntry,
+  highlightEntry,
+  hoverCardEntry,
+  iconEntry,
+  ifEntry,
+  imageEntry,
+  illustrationEntry,
+  inputEntry,
+  invoiceLayoutEntry,
+  invoiceLinesEntry,
+  itineraryEntry,
+  growthProjectionEntry,
+  billSplitEntry,
+  kanbanEntry,
+  kbdEntry,
+  kvTableEntry,
+  linkPreviewEntry,
+  loadingEntry,
+  locationPickerEntry,
+  logoCloudEntry,
+  mapEntry,
+  markdownEntry,
+  marketingHeroEntry,
+  marqueeEntry,
+  masterDetailEntry,
+  mealPlanEntry,
+  mentionEntry,
+  metricEntry,
+  modalEntry,
+  modelViewerEntry,
+  multiSelectEntry,
+  navbarEntry,
+  newsCardEntry,
+  newsletterEntry,
+  notificationCenterEntry,
+  numberInputEntry,
+  opsDashboardEntry,
+  orderStatusEntry,
+  bookingEntry,
+  menuOrderEntry,
+  intervalWorkoutEntry,
+  habitTrackerEntry,
+  standupBoardEntry,
+  notesEntry,
+  placeResultsEntry,
+  productGridEntry,
+  mediaGridEntry,
+  focusTimerEntry,
+  musicPlayerEntry,
+  isoSceneEntry,
+  figureEntry,
+  flashcardDeckEntry,
+  wordGuessEntry,
+  quizEntry,
+  memoryMatchEntry,
+  boardGameEntry,
+  agendaEntry,
+  weekScheduleEntry,
+  weatherForecastEntry,
+  orgChartEntry,
+  otpInputEntry,
+  pageHeaderEntry,
+  parallaxEntry,
+  peoplePickerEntry,
+  pipelineDashboardEntry,
+  permissionMatrixEntry,
+  popoverEntry,
+  pricingTableEntry,
+  progressEntry,
+  progressRingEntry,
+  projectDashboardEntry,
+  prosConsEntry,
+  qrEntry,
+  quoteEntry,
+  radioGroupEntry,
+  rangeBarEntry,
+  ratingEntry,
+  recipeEntry,
+  reportLayoutEntry,
+  revealEntry,
+  richTextEntry,
+  richtextEntry,
+  rippleFrameEntry,
+  sankeyEntry,
+  savedViewsEntry,
+  searchEntry,
+  sectionEntry,
+  segmentedEntry,
+  selectEntry,
+  separatorEntry,
+  settingsListEntry,
+  sheetEntry,
+  shimmerEntry,
+  sidebarEntry,
+  skeletonEntry,
+  sliderEntry,
+  soulStatusEntry,
+  sourceCardEntry,
+  sourcesBarEntry,
+  sparklineEntry,
+  splitEntry,
+  spotlightEntry,
+  statEntry,
+  statusDotEntry,
+  stepsEntry,
+  switchEntry,
+  tableEntry,
+  tabsEntry,
+  terminalEntry,
+  testimonialEntry,
+  textEntry,
+  textEffectEntry,
+  textareaEntry,
+  tickerEntry,
+  timelineEntry,
+  timePickerEntry,
+  toastEntry,
+  tooltipEntry,
+  treeEntry,
+  treemapEntry,
+  treeTableEntry,
+  trendEntry,
+  virtualListEntry,
+  wizardLayoutEntry,
+  workflowEntry,
+  // Composite consumer widgets (ocean-flow port, 2026-05-31)
+  todoListEntry,
+  drawingCanvasEntry,
+  timerEntry,
+  flashcardEntry,
+  audioEntry,
+  videoEntry,
+  // Console telemetry pack (feat/console-telemetry-widgets, 2026-06-13)
+  ledClockEntry,
+  seismographEntry,
+  glyphGridEntry,
+  fillGridEntry,
+  streakBarsEntry,
+  // AI-native display tier (feat/ai-native-widgets, 2026-06-24)
+  streamTextEntry,
+  toolCallEntry,
+  reasoningTraceEntry,
+  approvalGateEntry,
+];
+
+export function buildManifest(): WidgetManifest {
+  if (manifestEntries.length === 0) {
+    throw new Error('No manifest entries registered');
+  }
+  return {
+    schema: 'ripple.manifest/v1',
+    version: RIPPLE_VERSION,
+    generatedAt: new Date().toISOString(),
+    spec: specEnvelope,
+    actions: manifestActions,
+    motion: motionDoc,
+    widgets: manifestEntries.map((entry) => {
+      const data = DATA_PROPS[entry.type];
+      if (!data) return entry;
+      const props = Object.fromEntries(
+        Object.entries(entry.props).map(([name, spec]) => [name, data.includes(name) ? { ...spec, data: true } : spec])
+      );
+      return { ...entry, props };
+    }),
+    waivers,
+    intents,
+    craft,
+  };
+}

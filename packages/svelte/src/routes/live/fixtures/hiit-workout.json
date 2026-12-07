@@ -1,0 +1,309 @@
+{
+ "id": "hiit-workout",
+ "title": "20-minute HIIT",
+ "prompt": "Give me a 20-minute HIIT workout I can do at home. Walk me through it one exercise at a time, show how far along I am, and let me set how long each work interval is.",
+ "model": "sonnet",
+ "recordedAt": "2026-10-09T06:44:06.993Z",
+ "chunks": [
+  {
+   "t": 0,
+   "text": "{\"version\":\"1."
+  },
+  {
+   "t": 273,
+   "text": "0\",\"state\":{\"workS"
+  },
+  {
+   "t": 273,
+   "text": "ec\":40},\"ui\":"
+  },
+  {
+   "t": 274,
+   "text": "{\"type\":\"interval-"
+  },
+  {
+   "t": 274,
+   "text": "workout\",\"props\":{\"title"
+  },
+  {
+   "t": 274,
+   "text": "\":\"20-minute home H"
+  },
+  {
+   "t": 275,
+   "text": "IIT\",\"subtitle"
+  },
+  {
+   "t": 276,
+   "text": "\":\"No equipment · "
+  },
+  {
+   "t": 277,
+   "text": "10 moves · 2 "
+  },
+  {
+   "t": 289,
+   "text": "rounds\",\"verdict\":"
+  },
+  {
+   "t": 323,
+   "text": "{\"text\":\"Ten"
+  },
+  {
+   "t": 356,
+   "text": " moves, twice through."
+  },
+  {
+   "t": 423,
+   "text": " Drop push-ups to your"
+  },
+  {
+   "t": 600,
+   "text": " knees if your"
+  },
+  {
+   "t": 600,
+   "text": " form slips.\",\"status\":\""
+  },
+  {
+   "t": 600,
+   "text": "info\"},\"workSec\":"
+  },
+  {
+   "t": 600,
+   "text": "\"{state"
+  },
+  {
+   "t": 600,
+   "text": ".workSec}\",\"restS"
+  },
+  {
+   "t": 625,
+   "text": "ec\":20,\"rounds"
+  },
+  {
+   "t": 655,
+   "text": "\":2,\"exercises\":"
+  },
+  {
+   "t": 688,
+   "text": "[{\"name\":\"J"
+  },
+  {
+   "t": 722,
+   "text": "umping jacks\",\"cue"
+  },
+  {
+   "t": 756,
+   "text": "\":\"Land softly and ke"
+  },
+  {
+   "t": 791,
+   "text": "ep a steady rhythm"
+  },
+  {
+   "t": 822,
+   "text": ".\",\"kind\":\"card"
+  },
+  {
+   "t": 949,
+   "text": "io\"},{\"name\":\""
+  },
+  {
+   "t": 949,
+   "text": "Bodyweight squats"
+  },
+  {
+   "t": 949,
+   "text": "\",\"cue\":\"Chest"
+  },
+  {
+   "t": 957,
+   "text": " up, hips back, drive"
+  },
+  {
+   "t": 989,
+   "text": " through the heels.\",\"kind"
+  },
+  {
+   "t": 1024,
+   "text": "\":\"strength\"},{\""
+  },
+  {
+   "t": 1057,
+   "text": "name\":\"Mountain clim"
+  },
+  {
+   "t": 1090,
+   "text": "bers\",\"cue\":\""
+  },
+  {
+   "t": 1123,
+   "text": "Hands under shoulders,"
+  },
+  {
+   "t": 1156,
+   "text": " dr"
+  },
+  {
+   "t": 1190,
+   "text": "ive the"
+  },
+  {
+   "t": 1223,
+   "text": " knees fast.\",\"kind"
+  },
+  {
+   "t": 1299,
+   "text": "\":\"core\"},{\"name"
+  },
+  {
+   "t": 1300,
+   "text": "\":\"Push-ups\",\""
+  },
+  {
+   "t": 1323,
+   "text": "cue\":\"Straight line"
+  },
+  {
+   "t": 1356,
+   "text": " from head to heels.\",\"k"
+  },
+  {
+   "t": 1390,
+   "text": "ind\":\"strength\"},{"
+  },
+  {
+   "t": 1424,
+   "text": "\"name\":\"High knees\",\""
+  },
+  {
+   "t": 1457,
+   "text": "cue\":\"Knees to"
+  },
+  {
+   "t": 1489,
+   "text": " hip height, stay on the"
+  },
+  {
+   "t": 1522,
+   "text": " balls of your feet.\",\""
+  },
+  {
+   "t": 1556,
+   "text": "kind\":\"cardio\""
+  },
+  {
+   "t": 1590,
+   "text": "},{\"name\":\"Re"
+  },
+  {
+   "t": 1627,
+   "text": "verse lunges\",\"cue"
+  },
+  {
+   "t": 1703,
+   "text": "\":\"Step back and altern"
+  },
+  {
+   "t": 1703,
+   "text": "ate legs.\",\"kind\":"
+  },
+  {
+   "t": 1743,
+   "text": "\"strength\"},{\"name"
+  },
+  {
+   "t": 1756,
+   "text": "\":\"Plank shoul"
+  },
+  {
+   "t": 1790,
+   "text": "der taps\",\"cue\":\""
+  },
+  {
+   "t": 1824,
+   "text": "Feet wide, ke"
+  },
+  {
+   "t": 1857,
+   "text": "ep your"
+  },
+  {
+   "t": 1890,
+   "text": " hips still.\",\"kind\":"
+  },
+  {
+   "t": 1926,
+   "text": "\"core\"},{\"name\":"
+  },
+  {
+   "t": 1957,
+   "text": "\"Skater hops\",\"c"
+  },
+  {
+   "t": 1990,
+   "text": "ue\":\"Leap side to"
+  },
+  {
+   "t": 2023,
+   "text": " side and land on one foot."
+  },
+  {
+   "t": 2057,
+   "text": "\",\"kind\":\"cardio"
+  },
+  {
+   "t": 2095,
+   "text": "\"},{\"name\":\""
+  },
+  {
+   "t": 2123,
+   "text": "Glute bridges\",\"cue"
+  },
+  {
+   "t": 2157,
+   "text": "\":\"Squeeze at"
+  },
+  {
+   "t": 2191,
+   "text": " the top for a beat.\",\""
+  },
+  {
+   "t": 2224,
+   "text": "kind\":\"strength\"},"
+  },
+  {
+   "t": 2256,
+   "text": "{\"name\":\"Burp"
+  },
+  {
+   "t": 2290,
+   "text": "ees\",\"cue\":\"Squ"
+  },
+  {
+   "t": 2322,
+   "text": "at, jump back, jump"
+  },
+  {
+   "t": 2357,
+   "text": " in, jump up.\",\"k"
+  },
+  {
+   "t": 2391,
+   "text": "ind\":\"cardio\"}"
+  },
+  {
+   "t": 2426,
+   "text": "]},\"bind\":\"{"
+  },
+  {
+   "t": 2505,
+   "text": "state.workSec}\"}"
+  },
+  {
+   "t": 2508,
+   "text": "}"
+  }
+ ]
+}

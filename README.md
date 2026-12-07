@@ -1,12 +1,83 @@
-# @ripple-ui/svelte
+<!-- README.md: Ripple's front page. Pitch, install and a streaming example first; the package split and repo workflow below. -->
 
-A Svelte 5 runtime that turns a JSON spec into a live, interactive UI.
+# Ripple
 
-## What this is
+Open-source generative UI for your own app. A model writes a small JSON spec,
+and Ripple renders it as a working interface while the spec is still
+streaming in.
 
-Ripple is the rendering layer for AI-generated interfaces. An LLM (or any other source) emits a small JSON document describing what the UI should look like; Ripple mounts it as a real Svelte component tree with state, two-way bindings, expression evaluation, and event handling. The model writes structure; Ripple handles reactivity.
+The finished UI is live. It keeps state, binds inputs both ways, evaluates
+expressions, runs event handlers, and hands side effects (API calls,
+navigation, toasts) back to your app. The model writes structure; Ripple
+handles the reactivity.
 
-You don't author Svelte components per screen. You hand Ripple a spec and it builds the UI.
+![ripple — a model writes a JSON spec and the UI builds itself while it streams](./docs/assets/ripple-demo.gif)
+
+[![A recorded model run replayed on /live: the streamed spec on the left, the sales dashboard Ripple rendered from it on the right](docs/assets/live-sales-dashboard.png)](https://ripple.pocketpaw.xyz/live)
+
+Watch nine recorded model runs render at
+[ripple.pocketpaw.xyz/live](https://ripple.pocketpaw.xyz/live), or write a
+spec yourself in the [playground](https://ripple.pocketpaw.xyz/playground).
+
+If Ripple saves you a component, a star helps other people find it.
+
+## Quick start
+
+React:
+
+```bash
+npm i @ripple-ui/react
+```
+
+```tsx
+import { Ripple } from '@ripple-ui/react';
+
+export function Answer({ spec }) {
+  return <Ripple spec={spec} onEvent={(e) => console.log(e.type)} />;
+}
+```
+
+Pass the partial JSON text as `spec` with `streaming` while the model writes,
+then set `streaming={false}`. No Svelte or Tailwind needed.
+
+Svelte:
+
+```bash
+bun add @ripple-ui/svelte
+```
+
+```svelte
+<script>
+  import { Ripple } from '@ripple-ui/svelte';
+  import { streamSpec } from '@ripple-ui/svelte/streaming';
+
+  let store = $state.raw(null);
+
+  async function generate() {
+    const res = await fetch('/api/ui', { method: 'POST' }); // your endpoint, streaming the model's JSON
+    store = streamSpec(res.body);
+  }
+</script>
+
+<button onclick={generate}>Generate</button>
+{#if store}<Ripple streaming={store} onEvent={(e) => console.log(e.type)} />{/if}
+```
+
+Ripple shows a skeleton until the first chunk parses, then grows the UI as
+more tokens arrive. `onEvent` gets every side effect the spec asks your app
+to perform. [Streaming](https://ripple.pocketpaw.xyz/docs/concepts/streaming) covers the options and
+error handling.
+
+Widgets use Tailwind CSS v4 classes, so your app needs Tailwind v4 and an
+`@source` line that points at the package. The
+[Styling section](packages/svelte/README.md#styling) of the Svelte README has
+the setup.
+
+On any other page, `npm i @ripple-ui/embed` and call
+`mount(document.querySelector('#card'), spec)`. It needs no Svelte or
+Tailwind. [Install](https://ripple.pocketpaw.xyz/docs/getting-started/install#react) has both.
+
+## What a spec looks like
 
 ```json
 {
@@ -23,253 +94,129 @@ You don't author Svelte components per screen. You hand Ripple a spec and it bui
 }
 ```
 
-That spec is a fully working two-way-bound form. No glue code.
+That spec is a working form with two-way binding. You write no glue code for it.
 
-## What it does
+## Use Ripple with your coding agent
 
-Three things, in order of how often you'll touch them:
-
-1. **Renders 150+ typed widgets from JSON.** Every node in the tree (`{ "type": "...", "props": {...}, "children": [...] }`) maps to a Svelte component — `flex`, `card`, `kanban`, `chart`, `comparison-layout`, `wizard-layout`, `pricing-table`, all of them. The full catalog with prop schemas lives in [`dist/manifest.json`](./dist/manifest.json).
-
-2. **Wires state and interactivity declaratively.** `state` is a top-level object on the spec. Inputs use `"bind": "<state-path>"` for two-way binding. Buttons fire `on_click` action chains (`set`, `push`, `remove`, `toggle`, `validate`, `branch`, `confirm`, `api`, `navigate`, `toast`, `emit`). Expressions inside any string — `{state.count + 1}`, `{state.x > 0 ? 'yes' : 'no'}`, `{item.price}` — are resolved at render time against state and loop context.
-
-3. **Hands back events.** Anything the host needs to handle (HTTP calls, navigation, toasts, custom signals) bubbles out via a single `onEvent` callback on the `<Ripple>` component. The spec doesn't reach into your app; it asks the host to do something.
-
-## How it works
-
-The pipeline in five steps:
-
-```
-   spec (JSON)
-        │
-        ▼
-  ┌──────────────┐    UISpec → UniversalSpec wrapper
-  │  normalizer  │    (or pass-through if already universal)
-  └──────┬───────┘
-         ▼
-  ┌──────────────┐    Svelte 5 $state proxy with dot-notation
-  │ StateManager │    `get("user.profile.name") / set("count", 7)`
-  └──────┬───────┘
-         ▼
-  ┌──────────────┐    Resolves `{state.x + 1}`, `{item.field}`,
-  │  Expression  │    ternaries, comparisons, method calls.
-  │   Resolver   │    Tracks reads inside derived blocks for
-  └──────┬───────┘    automatic reactivity.
-         ▼
-  ┌──────────────┐    Walks the tree, picks the Svelte component
-  │ NodeRenderer │    from the registry per `type`, evaluates
-  └──────┬───────┘    `show`/`bind`/`on_*`, renders children.
-         ▼
-  ┌──────────────┐    User clicks → `on_click` chain runs through
-  │   Event      │    the dispatcher: state mutations stay local,
-  │  Dispatcher  │    side-effecting actions (api/toast/navigate)
-  └──────────────┘    fire `onEvent` on the host.
-```
-
-Each piece is independent and Svelte 5 native:
-
-- **Normalizer** (`src/lib/core/normalizer.ts`) accepts either spec format and returns a `UniversalSpec`.
-- **StateManager** (`src/lib/core/state-manager.svelte.ts`) wraps a Svelte 5 `$state` proxy. Path-based reads/writes auto-create intermediate objects. Subscribe via `stateManager.subscribe(callback)`.
-- **ExpressionResolver** (`src/lib/core/expression-resolver.ts`) parses `{...}` strings — paths, arithmetic, comparisons, ternaries, optional chaining, whitelisted methods (`.includes`, `.length`, `.toFixed`, etc.). Detects UINode-shaped subtrees and leaves them raw so they can resolve later in their own loop context.
-- **EventDispatcher** (`src/lib/core/event-dispatcher.ts`) executes action chains. State actions (`set`/`push`/`remove`/`toggle`) write through StateManager; control actions (`branch`/`validate`/`confirm`) gate further actions; effect actions (`api`/`navigate`/`toast`/`emit`/`pin`/`unpin`) emit `RippleEvent`s the host can intercept.
-- **NodeRenderer** (`src/lib/components/NodeRenderer.svelte`) is the recursive walker. It evaluates `show` conditions, resolves props, builds loop contexts for `each`, manages `bind` two-way wiring, and renders children — including named slots (`header`, `footer`, `sidebar`, `topbar`, `actions`).
-- **Widget registry** (`src/lib/widgets/index.ts`) maps `type` strings to Svelte components. Aliases are flat entries (e.g. `dialog → Modal`, `comparison-cards → ComparisonLayout`). Register your own at runtime with `registerWidget(type, component)`.
-
-Reactivity is end-to-end: every state mutation flows through the proxy, Svelte recomputes any derived that read it, and only the affected widget re-renders. There is no virtual DOM diff phase you have to think about — it's the same system Svelte 5 uses for hand-written components.
-
-## Why JSON specs?
-
-Three reasons that compound:
-
-1. **LLMs produce structured data better than they produce code.** A model emits a spec like the one above with high reliability; the same model writing equivalent Svelte code is several times more error-prone.
-2. **Specs are inspectable, diffable, persistable.** You can save a UI to a database, send it over the wire, replay it from a log, run a regression test against it. JSX-as-rendered output gives you none of that.
-3. **The contract is small.** Every widget's prop schema lives in `dist/manifest.json` (150 widgets, ~270 KB). A model can fetch it once and have a complete catalog, including runnable examples. New widgets ship by adding to the registry — no SDK update on the agent side.
-
-## Features
-
-- **JSON-driven rendering** — Define UIs as data, not code
-- **Two spec formats** — Low-level UISpec (v1.0) for full control, or high-level UniversalSpec (v2.0) for intent-based UIs
-- **150+ built-in widgets** across nine categories — layout, display, input, data, overlay, control, composite, research, and enterprise verticals
-- **Reactive expressions** — `{state.user.name}` syntax with comparisons, ternary, and logical operators
-- **State management** — Svelte 5 rune-based with dot-notation path access
-- **Event system** — Declarative handlers for state updates, API calls, navigation, toasts, and custom events
-- **Intent system** — Auto-layout engine, pattern detection (quiz, charts, results), and multi-step flow chaining
-- **LLM-ready manifest** — `dist/manifest.json` ships with every release, declaring every widget's prop schema and a runnable example. Agents can fetch it at runtime to learn the API
-- **Extensible** — Register custom widgets at runtime
-- **Theming** — shadcn-svelte tokens with full color/radius/mode overrides
-
-## Installation
+The [Ripple skill](skills/ripple) teaches Claude Code, Codex or OpenCode to
+write a spec, render it at phone and desktop width in both themes, audit the
+result, look at its own screenshots and fix what is wrong, until a round comes
+back clean. It never changes your data to make a widget look right; widget
+faults go in its answer instead.
 
 ```bash
-bun add @ripple-ui/svelte
+npx skills add qbtrix/ripple-iui --skill ripple
+npm i -D playwright && npx playwright install chromium   # the loop renders in a real browser
 ```
 
-Requires **Svelte 5** (`^5.0.0`).
+On six small cards the full loop scored 15.7 of 20 against 12.1 for a
+one-shot spec (n=6, one judge). The
+[coding agents guide](https://ripple.pocketpaw.xyz/docs/guides/coding-agents)
+covers the loop and the options.
 
-## Quick Start
+### Answer with live cards in chat (MCP)
 
-```svelte
-<script lang="ts">
-  import { Ripple } from '@ripple-ui/svelte';
-
-  const spec = {
-    version: '1.0',
-    state: { count: 0 },
-    ui: {
-      type: 'flex',
-      props: { direction: 'column', gap: 4 },
-      children: [
-        { type: 'heading', props: { text: 'Counter', level: 2 } },
-        { type: 'text', props: { text: 'Count: {state.count}' } },
-        {
-          type: 'button',
-          props: { label: '+1' },
-          on_click: { action: 'set', target: 'count', value: '{state.count}' }
-        }
-      ]
-    }
-  };
-</script>
-
-<Ripple {spec} />
-```
-
-## Spec Formats
-
-### UISpec (v1.0) — Full Control
-
-Explicit widget tree with props, events, and control flow:
-
-```json
-{
-  "version": "1.0",
-  "state": { "query": "" },
-  "ui": {
-    "type": "flex",
-    "props": { "direction": "column", "gap": 3 },
-    "children": [
-      { "type": "input", "props": { "placeholder": "Search..." }, "bind": "{state.query}" },
-      {
-        "type": "if",
-        "condition": "{state.query != ''}",
-        "children": [{ "type": "text", "props": { "text": "Searching: {state.query}" } }]
-      }
-    ]
-  }
-}
-```
-
-### UniversalSpec (v2.0) — Intent-Based
-
-Declare what the UI should do, and Ripple picks the layout:
-
-```json
-{
-  "version": "2.0",
-  "intent": "browse",
-  "title": "Products",
-  "data": {
-    "items": [
-      { "id": "1", "name": "Widget", "image": "/img/widget.jpg", "price": "$9.99" }
-    ]
-  },
-  "fields": { "title": "name", "image": "image", "subtitle": "price" },
-  "selection": "single"
-}
-```
-
-## Built-in Widgets
-
-| Category | Examples | Count |
-|----------|----------|-------|
-| **Layout** | `flex`, `grid`, `card`, `tabs`, `accordion`, `split`, `master-detail`, `app-shell`, `sidebar`, `page-header`, `hero`, `section`, `breadcrumb`, `dashboard` | 21 |
-| **Display** | `text`, `heading`, `image`, `badge`, `metric`, `stat`, `progress`, `progress-ring`, `avatar`, `markdown`, `code-block`, `kbd`, `chip`, `quote`, `definition-list`, `comparison-table`, `pros-cons`, `steps`, `link-preview`, `qr`, `diff` | 33 |
-| **Input** | `button`, `input`, `textarea`, `select`, `combobox`, `multi-select`, `checkbox`, `switch`, `radio-group`, `slider`, `rating`, `date-picker`, `time-picker`, `number-input`, `segmented`, `color-picker`, `file-upload`, `form`, `filter-bar`, `search`, `location-picker` | 24 |
-| **Data** | `table`, `data-grid`, `chart`, `kanban`, `gantt`, `calendar`, `timeline`, `tree`, `tree-table`, `virtual-list`, `sparkline`, `gauge`, `funnel`, `heatmap`, `sankey`, `treemap`, `map` | 18 |
-| **Overlay** | `alert`, `callout`, `tooltip`, `popover`, `dropdown-menu`, `toast`, `command-palette`, `context-menu`, `notification-center`, `error-state`, `coachmark` | 12 |
-| **Composite layouts** | `comparison-layout`, `entity-detail`, `form-layout`, `wizard-layout`, `checklist-layout`, `report-layout`, `invoice-layout`, `order-status`, plus dashboard variants (exec/ops/analytics/pipeline/project), `terminal`, `workflow`, `c4` | 16 |
-| **Research** | `source-card`, `citation`, `sources-bar`, `discover-card`, `follow-up`, `kv-table`, `news-card`, `ticker`, `company-header`, `callout`, `analyst-bar`, `range-bar` | 13 |
-| **Vertical** | `pricing-table`, `settings-list`, `comment-thread`, `audit-log`, `api-key`, `people-picker`, `permission-matrix`, `org-chart`, `invoice-lines`, `bulk-action-bar`, `saved-views` | 11 |
-| **Control** | `if`, `each` | 2 |
-
-The complete prop schema and a runnable example for every widget live in **[`dist/manifest.json`](./dist/manifest.json)** (regenerated by `bun run build:manifest`). LLM agents fetch this manifest to learn the API; treat it as the source of truth.
-
-## Expressions
-
-Reactive bindings using `{expression}` syntax:
-
-```
-{state.user.name}              — State path
-{item.price}                   — Loop variable
-{state.count > 0}              — Comparison
-{state.active ? 'On' : 'Off'}  — Ternary
-{state.a && state.b}           — Logical AND
-{!state.loading}               — Negation
-```
-
-## Event Handling
-
-Declarative handlers with 8 action types:
-
-```json
-{
-  "on_click": [
-    { "action": "set", "target": "loading", "value": true },
-    { "action": "api", "url": "/api/save", "method": "POST" },
-    { "action": "toast", "message": "Saved!", "variant": "success" }
-  ]
-}
-```
-
-| Action | Behavior |
-|--------|----------|
-| `set` | Update state |
-| `open` | Set state to true (dialog shorthand) |
-| `api` | HTTP request (emitted to parent) |
-| `navigate` | URL navigation (emitted to parent) |
-| `toast` | Show notification (emitted to parent) |
-| `emit` | Custom event (emitted to parent) |
-| `pin` / `unpin` | Sidebar persistence (emitted to parent) |
-
-## Custom Widgets
-
-```typescript
-import { registerWidget } from '@ripple-ui/svelte';
-import MyWidget from './MyWidget.svelte';
-
-registerWidget('my-widget', MyWidget);
-```
-
-## Development
+[`@ripple-ui/mcp`](packages/mcp) is an MCP server with one tool,
+`ripple_render`. The agent writes a spec and the card shows up inline in the
+chat, in any host that supports MCP Apps.
 
 ```bash
-bun install              # Install dependencies
-bun run dev              # Dev server with playground (also serves /manifest.json)
-bun run build            # Build library + manifest to dist/
-bun run build:manifest   # Regenerate dist/manifest.json and static/manifest.json
-bun run check            # Type-check
-bun run test             # Run tests
+claude mcp add ripple -- npx -y @ripple-ui/mcp
 ```
 
-The dev server serves the widget manifest at `http://localhost:5174/manifest.json`. Point your LLM tooling at this URL to develop against live changes.
+For Claude Desktop and Cursor, add this under `mcpServers` in the config file:
 
-## Documentation
+```json
+"ripple": { "command": "npx", "args": ["-y", "@ripple-ui/mcp"] }
+```
 
-Full documentation in [`docs/`](./docs/):
+The [Cards in chat guide](https://ripple.pocketpaw.xyz/docs/guides/mcp) has a
+prompt that lets your agent set it up, plus the steps for each app.
 
-- [Getting Started](./docs/getting-started.md)
-- [Architecture](./docs/architecture.md)
-- [UISpec Reference](./docs/ui-spec.md)
-- [UniversalSpec Reference](./docs/universal-spec.md)
-- [Widgets](./docs/widgets.md)
-- [Expressions](./docs/expressions.md)
-- [State Management](./docs/state-management.md)
-- [Event Handling](./docs/event-handling.md)
-- [Intent System](./docs/intent-system.md)
-- [Theming](./docs/theming.md)
-- [Custom Widgets](./docs/custom-widgets.md)
-- [API Reference](./docs/api-reference.md)
+## Packages
+
+| Package | What it is |
+|---|---|
+| [`@ripple-ui/core`](packages/core) | The engine: schema, expressions, state, events, motion compilation, and a headless runtime that resolves a spec into a plain tree. **No framework dependency.** |
+| [`@ripple-ui/svelte`](packages/svelte) | The Svelte 5 renderer: 215 widgets, the visual editor, streaming, intents. Depends on core. |
+| [`@ripple-ui/embed`](packages/embed) | The renderer compiled into one ES module for any page: `mount(el, spec)` renders in a shadow root and loads only the widgets the spec uses. Needs no Svelte or Tailwind. |
+| [`@ripple-ui/react`](packages/react) | `<Ripple spec={...} />` for React, a thin wrapper over the embed. |
+| [`@ripple-ui/mcp`](packages/mcp) | An MCP server whose `ripple_render` tool draws a spec as a live card inline in the chat. Loads the embed from jsDelivr. |
+
+Most people installing Ripple to build a UI in Svelte want
+`@ripple-ui/svelte`; core comes with it. In React, Vue or a plain page, use
+`@ripple-ui/react` or `@ripple-ui/embed` (see [`examples/`](examples)). Reach for core directly when you want the engine without a
+renderer — resolving specs on a server, testing them without a DOM, or
+building a renderer for another framework.
+
+## The split, and why it's shaped this way
+
+Almost all of Ripple was never Svelte-specific. State, expression
+resolution, and the event dispatcher are plain TypeScript classes. What
+needed a browser was the tree *walk* — deciding which nodes render, with
+what props — and only because it lived inside a Svelte component.
+
+Pulling that walk out left a genuine engine/renderer boundary, so the
+packages fall on it:
+
+```
+@ripple-ui/core            @ripple-ui/svelte
+  schema                     widgets (215)
+  expressions                components
+  state (StateStore)         Ripple.svelte
+  event dispatcher           editor, intents, streaming
+  motion compiler            rune StateManager
+  headless runtime           motion player (a Svelte action)
+```
+
+Three things cross the boundary by injection rather than import, because the
+engine must never reach into a renderer:
+
+- **The widget catalog.** `validateCatalog` takes its widget types as an
+  argument; the Svelte package binds its own registry.
+- **The motion player.** Playing an animation needs a DOM node, so
+  `Ripple.svelte` passes a player into the dispatcher.
+- **The state store.** Both packages implement `StateStore`. The engine
+  depends on the interface, never on either class, which is what lets the
+  headless runtime accept the rune-based store from a Svelte host.
+
+The boundary is enforced, not documented: a purity test crawls the
+transitive import graph from core's entry point and fails the build on any
+framework import or top-level DOM access.
+
+## Working in this repo
+
+```bash
+bun install          # links the workspace
+bun run build        # builds every package
+bun run check        # type-checks every package
+bun run test         # tests every package
+bun run dev          # the Svelte playground
+```
+
+Per-package: `cd packages/core && bun run test`.
+
+## Docs
+
+[`docs/`](docs) covers specs, expressions, state, events, widgets, theming,
+and the headless runtime. Start at [`docs/README.md`](docs/README.md).
 
 ## License
 
 MIT
+
+## Credits
+
+The isometric drawing kit in `packages/core/src/iso/` is ported from
+[Anatomy](https://skills.wheresryan.sh/anatomy) by Ryan
+([source](https://github.com/wheresryan22/anatomy)), MIT License, Copyright
+(c) 2026 Ryan. The full license text, and the files it covers, are in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The Ripple skill in
+`skills/ripple` follows Anatomy's render, audit and look method in its own
+words and code.
+
+The 3D models behind `model-viewer`'s `asset` ids are CC0 or public domain,
+except the sneaker (Shopify, CC BY 4.0). They come from Quaternius, Kenney and
+other authors on Poly Pizza, the Khronos glTF sample assets, NASA 3D Resources
+and NIH 3D. Each file's author, licence and source is listed in
+[`packages/svelte/static/models/CREDITS.md`](packages/svelte/static/models/CREDITS.md).

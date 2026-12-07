@@ -1,0 +1,94 @@
+{
+  "name": "@ripple-ui/core",
+  "version": "0.6.1-next.0",
+  "license": "MIT",
+  "description": "Framework-agnostic spec engine for Ripple: schema, expressions, state, events, and a headless runtime that resolves JSON specs into plain trees.",
+  "keywords": [
+    "ui",
+    "json-spec",
+    "renderer",
+    "ai",
+    "generative-ui",
+    "headless",
+    "framework-agnostic"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qbtrix/ripple.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/qbtrix/ripple#readme",
+  "bugs": {
+    "url": "https://github.com/qbtrix/ripple/issues"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./headless": {
+      "source": "./src/headless/index.ts",
+      "types": "./dist/headless/index.d.ts",
+      "default": "./dist/headless/index.js"
+    },
+    "./headless/slim": {
+      "source": "./src/headless/slim.ts",
+      "types": "./dist/headless/slim.d.ts",
+      "default": "./dist/headless/slim.js"
+    },
+    "./manifest": {
+      "source": "./src/manifest/index.ts",
+      "types": "./dist/manifest/index.d.ts",
+      "default": "./dist/manifest/index.js"
+    },
+    "./schema": {
+      "source": "./src/schema/index.ts",
+      "types": "./dist/schema/index.d.ts",
+      "default": "./dist/schema/index.js"
+    },
+    "./iso": {
+      "source": "./src/iso/index.ts",
+      "types": "./dist/iso/index.d.ts",
+      "default": "./dist/iso/index.js"
+    },
+    "./build": {
+      "source": "./src/build/index.ts",
+      "types": "./dist/build/index.d.ts",
+      "default": "./dist/build/index.js"
+    },
+    "./motion": {
+      "source": "./src/motion/engine.ts",
+      "types": "./dist/motion/engine.d.ts",
+      "default": "./dist/motion/engine.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "!dist/**/*.test.*",
+    "!dist/**/__tests__/**",
+    "!dist/**/fixtures/**"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "cp ../../THIRD_PARTY_NOTICES.md .",
+    "check": "tsc -p tsconfig.build.json --noEmit",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "esm-env": "^1.2.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  }
+}

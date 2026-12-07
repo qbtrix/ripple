@@ -1,0 +1,149 @@
+{
+ "id": "bill-splitter",
+ "title": "Split the bill",
+ "prompt": "Dinner for 4 came to $186.40. Help me split it with tip, and let me adjust who had drinks.",
+ "model": "sonnet",
+ "recordedAt": "2026-10-09T18:01:07.185Z",
+ "chunks": [
+  {
+   "t": 0,
+   "text": "{\"version\":\"1.0"
+  },
+  {
+   "t": 400,
+   "text": "\",\"state\":{\"bill\":"
+  },
+  {
+   "t": 400,
+   "text": "186"
+  },
+  {
+   "t": 400,
+   "text": ".4"
+  },
+  {
+   "t": 401,
+   "text": "},\"ui\":{\"type"
+  },
+  {
+   "t": 401,
+   "text": "\":\"bill-split\",\"b"
+  },
+  {
+   "t": 401,
+   "text": "ind\":\"{state.bill"
+  },
+  {
+   "t": 402,
+   "text": "}\",\"props\":{\"title\":"
+  },
+  {
+   "t": 402,
+   "text": "\"Dinner for 4"
+  },
+  {
+   "t": 402,
+   "text": "\",\"currency\":\"USD\",\""
+  },
+  {
+   "t": 402,
+   "text": "subtotal\":186.4"
+  },
+  {
+   "t": 403,
+   "text": ",\"tip_percent\":"
+  },
+  {
+   "t": 403,
+   "text": "18,\"tip_options\":"
+  },
+  {
+   "t": 403,
+   "text": "[15,18,20,22"
+  },
+  {
+   "t": 404,
+   "text": "],\"ext"
+  },
+  {
+   "t": 404,
+   "text": "ras_label\":\"Drin"
+  },
+  {
+   "t": 404,
+   "text": "ks\",\"people"
+  },
+  {
+   "t": 404,
+   "text": "\":[{\"id\":\"p"
+  },
+  {
+   "t": 404,
+   "text": "1\",\"name\":\"Person"
+  },
+  {
+   "t": 404,
+   "text": " 1\",\"extras\":0},"
+  },
+  {
+   "t": 405,
+   "text": "{\"id\":\"p2\",\""
+  },
+  {
+   "t": 407,
+   "text": "name\":\"Person 2\",\""
+  },
+  {
+   "t": 407,
+   "text": "extras\":0},{\"id"
+  },
+  {
+   "t": 407,
+   "text": "\":\"p3\",\"name\":\""
+  },
+  {
+   "t": 407,
+   "text": "Person 3\",\"extras\":"
+  },
+  {
+   "t": 437,
+   "text": "0},{\"id\":\"p"
+  },
+  {
+   "t": 437,
+   "text": "4\",\"name\":\"Person "
+  },
+  {
+   "t": 437,
+   "text": "4\",\"extras\":0}],"
+  },
+  {
+   "t": 438,
+   "text": "\"note\":\"Enter each"
+  },
+  {
+   "t": 438,
+   "text": " person's drin"
+  },
+  {
+   "t": 438,
+   "text": "ks amount to sh"
+  },
+  {
+   "t": 438,
+   "text": "ift their"
+  },
+  {
+   "t": 438,
+   "text": " share; the"
+  },
+  {
+   "t": 439,
+   "text": " rest is split evenly.\""
+  },
+  {
+   "t": 439,
+   "text": "}}}"
+  }
+ ]
+}
