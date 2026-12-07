@@ -1,6 +1,7 @@
 // @file widgets/media/Embed.bridge.test.ts
 // @description Proves the capability-bridge shim is composed into srcdoc
-//   ONLY when a host publishes a bridge on context, that the token is
+//   ONLY when a host publishes a bridge on context (directly and through
+//   <Ripple>, which never publishes one itself), that the token is
 //   host-minted per instance (never spec-settable), that the frame's
 //   contentWindow is attached so the host can check `event.source`, and
 //   that the security posture — sandbox string, permissions enum, 64KB
@@ -8,6 +9,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import Embed, { EMBED_SANDBOX, EMBED_SRCDOC_MAX } from './Embed.svelte';
+import Ripple from '$lib/Ripple.svelte';
 import {
   WIDGET_BRIDGE_CONTEXT_KEY,
   INVOKE_TOOL_CALL_V1,
@@ -99,6 +101,39 @@ describe('Embed — capability bridge composition', () => {
     const srcdoc = container.querySelector('iframe')!.getAttribute('srcdoc')!;
     expect(srcdoc).toBe('<p>hi</p>');
     expect(srcdoc).not.toContain('spec_forged_token');
+  });
+});
+
+describe('Embed — inert unless a host opts in', () => {
+  const spec = {
+    ui: { type: 'embed', props: { mode: 'srcdoc', srcdoc: '<p>hi</p>', title: 'Inline' } }
+  };
+
+  it('renders a spec-driven embed through <Ripple> with no shim when no host exists', async () => {
+    // The path every existing embed takes: <Ripple> itself publishes no
+    // bridge, so the frame gets the author content and nothing else.
+    const { container } = render(Ripple, { props: { spec } as never });
+    const iframe = await vi.waitFor(() => {
+      const el = container.querySelector('iframe');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(iframe.getAttribute('srcdoc')).toBe('<p>hi</p>');
+    expect(iframe.getAttribute('sandbox')).toBe(EMBED_SANDBOX);
+  });
+
+  it('bridges the same spec once a host publishes one above <Ripple>', async () => {
+    const { host, connect, token } = fakeHost();
+    const context = new Map<unknown, unknown>([[WIDGET_BRIDGE_CONTEXT_KEY, host]]);
+    const { container } = render(Ripple, { props: { spec } as never, context });
+    const iframe = await vi.waitFor(() => {
+      const el = container.querySelector('iframe');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(iframe.getAttribute('srcdoc')).toContain(token);
+    expect(iframe.getAttribute('sandbox')).toBe(EMBED_SANDBOX);
   });
 });
 
