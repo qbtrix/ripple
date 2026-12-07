@@ -40,6 +40,7 @@ Things that surprise people:
 | `state-store.ts` (interface) | `state-manager.svelte.ts` (runes) | `$state` needs the compiler. |
 | `validate-catalog.ts` (engine) | `validate-catalog-bound.ts` (registry) | The engine ships no widgets. |
 | `schema/motion.ts` | `widgets/motion/Reveal.svelte` | Type vs. component. |
+| `core/widget-bridge-protocol.ts`, `core/widget-bridge-shim.ts` | `widgets/media/Embed.svelte` (injects the shim) | The wire and the in-frame shim are plain TS; minting a token from Svelte context and binding an iframe need a component. See [widget-bridge.md](./widget-bridge.md). |
 
 ## The boundary, and how it's held
 
