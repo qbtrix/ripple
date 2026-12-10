@@ -7,9 +7,10 @@
      recipe, the Remix icon and the Remix menu item are links to it; it wins
      over `onremix`. In a compact tile (under 15rem, the tile's container
      query) the Remix icon hides, the ⋯ copy covers it, and the primary pill
-     narrows.
-     Site and agent cards get no Remix icon: their primary (Claim, Add to
-     Paw OS) already copies. Each
+     narrows; under 10rem an agent's pill says just "Chat" (its
+     accessible name stays whole).
+     Site and agent cards get no Remix icon: their primary (Claim, Chat with
+     this agent) already copies. Each
      control renders only when its callback is passed, so a static page gets
      just the links. The live link points at user-submitted content, so it
      carries rel="nofollow ugc noopener noreferrer": no rank, no window handle,
@@ -23,7 +24,7 @@
   import { Button } from '../components/ui/button/index.js';
   import { cn } from '$lib/utils.js';
   import ItemMenu from './ItemMenu.svelte';
-  import { isStudioKind, mediaFor, primaryFor } from './item.js';
+  import { isStudioKind, mediaFor, primaryFor, type DiscoverPrimary } from './item.js';
   import type { DiscoverItem } from './types.js';
 
   let {
@@ -52,16 +53,24 @@
 
   const primary = $derived(primaryFor(item));
   const media = $derived(mediaFor(item));
-  // Site, studio and agent primaries (Claim, Use this recipe, Add to Paw OS) already are the copy.
+  // Site, studio and agent primaries (Claim, Use this recipe, Chat with this agent) already are the copy.
   const remixIcon = $derived(!isStudioKind(item.kind) && item.kind !== 'site' && item.kind !== 'agent');
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>
 
+<!-- A primary with a `short` word (an agent) swaps to it on a very narrow tile. The other
+     kinds keep their plain label, so their markup is unchanged for consumers. -->
+{#snippet shortText(p: DiscoverPrimary, short: string)}<span class="@max-[10rem]/tile:hidden">{p.label}</span><span class="hidden @max-[10rem]/tile:inline">{short}</span>{/snippet}
+
 <div class={cn('flex shrink-0 items-center gap-0.5', className)}>
   {#if primary?.href}
     <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(primary.href)} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${primary.label} ${item.title} (opens in a new tab)`}>{primary.label}</Button>
+  {:else if primary?.short && hasRemixLink}
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)} aria-label={`${primary.label} ${item.title}`}>{@render shortText(primary, primary.short)}</Button>
   {:else if primary && hasRemixLink}
     <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)}>{primary.label}</Button>
+  {:else if primary?.short && onremix}
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} aria-label={`${primary.label} ${item.title}`} onclick={() => onremix(item)}>{@render shortText(primary, primary.short)}</Button>
   {:else if primary && onremix}
     <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} onclick={() => onremix(item)}>{primary.label}</Button>
   {/if}

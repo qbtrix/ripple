@@ -10,7 +10,9 @@
 import type { DiscoverAgent, DiscoverItem, DiscoverMediaKind } from './types.js';
 
 export interface DiscoverPrimary {
-  label: 'Use' | 'Play' | 'Claim' | 'Use this recipe' | 'Add to Paw OS';
+  label: 'Use' | 'Play' | 'Claim' | 'Use this recipe' | 'Chat with this agent';
+  /** Shown instead of `label` on a very narrow tile; the accessible name keeps `label`. */
+  short?: 'Chat';
   /** Opens in a new tab when set. */
   href: string | null;
   needsAccount: boolean;
@@ -65,7 +67,7 @@ export function mediaFor(item: DiscoverItem): { kind: DiscoverMediaKind; url: st
 export function primaryFor(item: DiscoverItem): DiscoverPrimary | null {
   if (isStudioKind(item.kind)) return { label: 'Use this recipe', href: null, needsAccount: true };
   if (item.kind === 'site') return { label: 'Claim', href: null, needsAccount: true };
-  if (item.kind === 'agent') return { label: 'Add to Paw OS', href: null, needsAccount: true };
+  if (item.kind === 'agent') return { label: 'Chat with this agent', short: 'Chat', href: null, needsAccount: true };
   const href = httpUrl(item.liveUrl);
   if (!href) return null;
   return { label: item.kind === 'game' ? 'Play' : 'Use', href, needsAccount: false };
