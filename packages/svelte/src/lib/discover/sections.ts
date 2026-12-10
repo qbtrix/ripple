@@ -25,8 +25,10 @@ export const DISCOVER_TYPES: readonly { value: DiscoverKind | 'all'; label: stri
   { value: 'tool', label: 'Tools' },
   { value: 'game', label: 'Games' },
   { value: 'site', label: 'Sites' },
+  { value: 'agent', label: 'Agents' },
   { value: 'image', label: 'Images' },
   { value: 'video', label: 'Videos' },
+  { value: 'motion', label: 'Motion' },
   { value: 'music', label: 'Music' },
 ];
 
@@ -42,7 +44,7 @@ export const DISCOVER_AUDIENCES: readonly { value: DiscoverAudience; label: stri
 export function discoverSections(brand: string): Record<DiscoverSectionKey, DiscoverSectionCopy> {
   return {
     picks: { title: 'Staff picks', blurb: `Picked by us from what people make with ${brand}.`, more: 'All staff picks' },
-    studio: { title: 'Made in Paw Studio', blurb: 'Images, videos and songs. Open one with its recipe and make your own.', more: 'All Paw Studio work' },
+    studio: { title: 'Made in Paw Studio', blurb: 'Images, videos, motion loops and songs. Open one with its recipe and make your own.', more: 'All Paw Studio work' },
     shop: { title: 'For your shop', blurb: 'Print it, share it, put it on the counter.', more: 'All shop tools' },
     design: { title: 'For designers', blurb: 'Small helpers for people who make things.', more: 'All design tools' },
     everyone: { title: 'Everyday tools', blurb: 'Quick answers, no sign-up.', more: 'All everyday tools' },
@@ -102,8 +104,10 @@ const RELATED: Record<DiscoverKind, string> = {
   site: 'More sites',
   game: 'More games',
   tool: 'More tools',
+  agent: 'More agents',
   image: 'More images',
   video: 'More videos',
+  motion: 'More motion',
   music: 'More music',
 };
 

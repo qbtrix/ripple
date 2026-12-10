@@ -3,7 +3,7 @@
 // hydration never rewrites a card), the "updated" rule (only when it is more
 // than a day after the first publish), and avatar initials.
 import { describe, expect, it } from 'vitest';
-import { creatorInitials, formatDiscoverDate, publishedDate, updatedDate } from './item.js';
+import { creatorInitials, formatDiscoverDate, isStudioKind, lengthLabel, mediaFor, primaryFor, publishedDate, rendererFor, updatedDate } from './item.js';
 import type { DiscoverItem } from './types.js';
 
 const base: DiscoverItem = { id: 'a', kind: 'tool', mediaKind: null, title: 'A', desc: '', imageUrl: null, remixCount: 0, featured: false };
@@ -49,5 +49,38 @@ describe('creatorInitials', () => {
     ['', ''],
   ])('%s -> %s', (name, want) => {
     expect(creatorInitials(name)).toBe(want);
+  });
+});
+
+describe('lengthLabel', () => {
+  it('prints m:ss, and h:mm:ss past an hour', () => {
+    expect(lengthLabel(12)).toBe('0:12');
+    expect(lengthLabel(65.6)).toBe('1:06');
+    expect(lengthLabel(600)).toBe('10:00');
+    expect(lengthLabel(3725)).toBe('1:02:05');
+  });
+
+  it('is null when the length is unknown or junk', () => {
+    for (const d of [undefined, null, 0, -3, Number.NaN, Number.POSITIVE_INFINITY]) expect(lengthLabel(d)).toBeNull();
+  });
+});
+
+describe('motion and agent kinds', () => {
+  const motion: DiscoverItem = { ...base, kind: 'motion', mediaKind: 'video', mediaUrl: 'https://cdn.example.com/loop.mp4' };
+  const agent: DiscoverItem = { ...base, kind: 'agent' };
+
+  it('motion is studio work and plays like a video', () => {
+    expect(isStudioKind('motion')).toBe(true);
+    expect(primaryFor(motion)).toEqual({ label: 'Use this recipe', href: null, needsAccount: true });
+    expect(mediaFor(motion)).toEqual({ kind: 'video', url: 'https://cdn.example.com/loop.mp4' });
+    expect(rendererFor(motion)).toBe('media');
+  });
+
+  it('an agent is not studio work and falls back to the plain card', () => {
+    expect(isStudioKind('agent')).toBe(false);
+    expect(primaryFor(agent)).toBeNull();
+    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })?.label).toBe('Use');
+    expect(rendererFor(agent)).toBe('art');
+    expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('art');
   });
 });

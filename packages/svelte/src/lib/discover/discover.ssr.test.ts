@@ -147,6 +147,100 @@ describe('discover card set — SSR static safety', () => {
   });
 });
 
+const motion: DiscoverItem = {
+  ...video,
+  id: 'motion-1',
+  kind: 'motion',
+  title: 'Rain on glass',
+  imageUrl: 'https://cdn.example.com/rain.jpg',
+  mediaUrl: 'https://cdn.example.com/rain.mp4',
+  durationS: 12,
+  width: 1080,
+  height: 1920,
+  alt: 'Raindrops sliding down a window at night',
+};
+
+describe('motion, length, size and alt text', () => {
+  it('DiscoverTile draws a motion item as a silent loop with its badges and alt text', () => {
+    const { body } = render(DiscoverTile, { props: { item: motion, href: '/discover/motion-1' } });
+    expect(body).toMatch(/<video[^>]*src="https:\/\/cdn\.example\.com\/rain\.mp4"/);
+    expect(body).toMatch(/<video[^>]*\smuted(?=[\s=>])/);
+    expect(body).toMatch(/<video[^>]*\sloop(?=[\s=>])/);
+    expect(body).toMatch(/<video[^>]*\splaysinline(?=[\s=>])/);
+    expect(body).toContain('poster="https://cdn.example.com/rain.jpg"');
+    // Autoplay starts after hydration, so reduced-motion visitors never get it from the HTML.
+    expect(body).not.toMatch(/<video[^>]*\sautoplay(?=[\s=>])/);
+    expect(body).toContain('Raindrops sliding down a window at night');
+    expect(body).toContain('discover-motion-badge');
+    expect(body).toContain('>Motion<');
+    expect(body).toContain('>0:12<');
+    expect(body).toContain('aspect-ratio: 1080 / 1920');
+  });
+
+  it('DetailMedia plays a motion item muted, looped and inline, with controls', () => {
+    const { body } = render(DetailMedia, { props: { item: motion } });
+    expect(body).toMatch(/<video[^>]*\smuted(?=[\s=>])/);
+    expect(body).toMatch(/<video[^>]*\sloop(?=[\s=>])/);
+    expect(body).toMatch(/<video[^>]*\splaysinline(?=[\s=>])/);
+    expect(body).toMatch(/<video[^>]*\scontrols(?=[\s=>])/);
+    expect(body).not.toMatch(/<video[^>]*\sautoplay(?=[\s=>])/);
+    expect(body).toContain('poster="https://cdn.example.com/rain.jpg"');
+    expect(body).toContain('aria-label="Raindrops sliding down a window at night"');
+  });
+
+  it('DetailMedia keeps a plain video unlooped and unmuted', () => {
+    const { body } = render(DetailMedia, { props: { item: video } });
+    expect(body).not.toMatch(/<video[^>]*\sloop(?=[\s=>])/);
+    expect(body).not.toMatch(/<video[^>]*\smuted(?=[\s=>])/);
+  });
+
+  it('a video shows its length beside the play badge; unknown length shows none', () => {
+    const withLength = render(DiscoverTile, { props: { item: { ...video, durationS: 72 } } }).body;
+    expect(withLength).toContain('>1:12<');
+    expect(withLength).toContain('discover-video-badge');
+    expect(withLength).not.toContain('discover-motion-badge');
+    expect(render(DiscoverTile, { props: { item: video } }).body).not.toContain('discover-length-badge');
+  });
+
+  it('the maker alt text wins over the built one; without it the old alt stays', () => {
+    expect(render(DiscoverTile, { props: { item: { ...video, alt: 'An orange sky over the sea' } } }).body).toContain('alt="An orange sky over the sea"');
+    expect(render(DiscoverTile, { props: { item: video } }).body).toContain('alt="Video poster for Sunset loop"');
+    expect(render(DetailMedia, { props: { item: { ...video, kind: 'image', mediaKind: 'image', mediaUrl: 'https://cdn.example.com/full.png', alt: 'A red kite' } } }).body).toContain('alt="A red kite"');
+  });
+
+  it('a tile keeps 16:9 unless both sides are known', () => {
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 800 } } }).body).not.toContain('aspect-ratio:');
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 800, height: 0 } } }).body).not.toContain('aspect-ratio:');
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 800, height: 600 } } }).body).toContain('aspect-ratio: 800 / 600');
+  });
+
+  it('a motion tile has a pause/play button outside the art link', () => {
+    const { body } = render(DiscoverTile, { props: { item: motion, href: '/discover/motion-1' } });
+    expect(body).toMatch(/<button[^>]*aria-label="Play loop"/);
+    // The art link is an empty overlay, so the button is never inside it.
+    expect(body).toMatch(/<a [^>]*href="\/discover\/motion-1"[^>]*aria-hidden="true"[^>]*><\/a>/);
+    expect(render(DiscoverTile, { props: { item: video } }).body).not.toContain('discover-loop-toggle');
+  });
+
+  it('clamps an extreme size to 1:3 .. 3:1', () => {
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 100, height: 1000 } } }).body).toContain('aspect-ratio: 1 / 3');
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 4000, height: 500 } } }).body).toContain('aspect-ratio: 3 / 1');
+  });
+
+  it('a motion item with a non-http media url falls back to the poster', () => {
+    const { body } = render(DiscoverTile, { props: { item: { ...motion, mediaUrl: 'javascript:alert(1)' } } });
+    expect(body).not.toContain('<video');
+    expect(body).toContain('<img');
+    expect(body).toContain('discover-motion-badge');
+  });
+
+  it('an agent draws as a plain card', () => {
+    const { body } = render(DiscoverTile, { props: { item: { ...tool, kind: 'agent', liveUrl: null } } });
+    expect(body).toContain('<img');
+    expect(body).not.toContain('<video');
+  });
+});
+
 describe('DiscoverTile for a song', () => {
   it('draws the music cover and the used label', () => {
     const { body } = render(DiscoverTile, { props: { item: { ...song, remixCount: 1 } } });

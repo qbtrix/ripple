@@ -1,4 +1,4 @@
-<!-- docs/discover.md: the ./discover export subpath, a server-renderable Discover library (cards, the item view, the page layout, the hero's WhatsApp QR card, the shared catalogue copy) for a public catalogue. Lists the surface, the purity rule, link mode, the item view, creator and dates, narrow-container behaviour, the live frame's sandbox, the QR card and the type scale. -->
+<!-- docs/discover.md: the ./discover export subpath, a server-renderable Discover library (cards, the item view, the page layout, the hero's WhatsApp QR card, the shared catalogue copy) for a public catalogue. Lists the surface, the purity rule, link mode, the item view, creator and dates, kinds and media fields, narrow-container behaviour, the live frame's sandbox, the QR card and the type scale. -->
 
 # Discover
 
@@ -10,7 +10,8 @@ search, audience chips, the sticky type bar, titled sections, the loading
 skeleton, the empty states and the publish band). paw-enterprise's /discover
 and the public site render from these, so the two look the same. Everything
 renders fully on the server. There is no store, no fetch and no `$effect`; a prerendered
-page gets complete HTML, and a hydrated page gets the callbacks.
+page gets complete HTML, and a hydrated page gets the callbacks. The one
+thing that waits for hydration is a motion loop starting to play.
 
 ```svelte
 <script>
@@ -163,6 +164,37 @@ rewrites a card. There is no relative "3 days ago"; the server's clock and
 the visitor's differ. `publishedDate(item)` and `updatedDate(item)` (null
 unless more than a day after the first publish) are the rules the detail
 view uses.
+
+## Kinds and media
+
+`DiscoverKind` is `tool`, `game`, `site`, `agent` or a studio kind (`image`,
+`video`, `motion`, `music`). The type tabs follow that order.
+
+- **Motion** is a short silent loop. Its `mediaKind` is `'video'`; it counts
+  as studio work (the "Made in Paw Studio" section, `Use this recipe`, the
+  "used" count). A tile draws it as a `<video muted loop playsinline>` over
+  its poster with a "Motion" badge and a pause/play button ("Pause loop" /
+  "Play loop"). The server HTML has no `autoplay`: after hydration the loop
+  plays only while it is on screen, and never on its own for a visitor whose
+  system asks for reduced motion (they keep the poster and can press play).
+  Without `IntersectionObserver` it stays on the poster. The tile's art link
+  is laid over the picture, under the button, so the two never nest. The
+  detail view plays the loop the same way, with controls. List rows show the
+  poster, the badge and the length, not the loop.
+- **Agent** is known to the types and the tabs, and draws as a plain card for
+  now: no studio flag, `Use` when it has a `liveUrl`, the art in the detail
+  view, the "More to try" section.
+
+Four optional media fields:
+
+- `alt`: the maker's description of the picture. It becomes the `alt` (or the
+  video's `aria-label`) on tiles, rows and the detail view; without it the
+  label is built from the title as before.
+- `durationS`: the length in seconds. A video or motion card shows it as a
+  badge (`0:12`, `1:02:05`); `lengthLabel(s)` gives the same text.
+- `width`, `height`: the media's size. With both, a tile's picture keeps that
+  shape (`aspect-ratio`, clamped to 1:3 .. 3:1) instead of 16:9. Rows and
+  the detail view stay 16:9.
 
 ## Narrow containers
 
@@ -322,8 +354,8 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 |---|---|---|
 | `DiscoverTile` | component | One item in a grid or shelf: art, title, one line, the creator line, usage (hidden at zero) and published date, actions; compact under 15rem. Props: `item`, `href?`, `target?`, `rel?`, `remixHref?` (Remix as a link; wins over `onremix`), `onremix?`, `onreport?`, `onopen?`, `oncopylink?` (`(item, href) => void`), `busy?`, `class?`. |
 | `DiscoverRow` | component | The same item as a list row (`role="listitem"`). Same props as the tile. |
-| `ItemArt` | component | The 16:9 picture: the image, a tinted placeholder with the title's initial, a music cover, or a play badge on a video. Props: `imageUrl`, `title`, `mediaKind?`, `tint`, `initial`, `class?`. |
-| `DetailMedia` | component | The detail view's media: `<video>` with poster, music cover plus `<audio>`, or the full image. Props: `item`, `class?`. |
+| `ItemArt` | component | The picture, 16:9 unless `width` and `height` are given: the image, a tinted placeholder with the title's initial, a music cover, or a motion item's silent loop with a pause/play button; a play badge on a video, a "Motion" badge on a loop, and the length on either. Props: `imageUrl`, `title`, `mediaKind?`, `kind?`, `mediaUrl?` (the loop), `alt?`, `durationS?`, `width?`, `height?`, `tint`, `initial`, `class?`. |
+| `DetailMedia` | component | The detail view's media: `<video>` with poster, a motion loop (muted, looped, controls, plays after mount unless reduced motion), music cover plus `<audio>`, or the full image. Props: `item`, `class?`. |
 | `ItemDetail` | component | One item in full, for its page or an overlay body. Props: `item`, `layout` (`'page'` or `'overlay'`), `compact?`, `href?`, `remixHref?`, `onremix?`, `onreport?`, `oncopylink?` (`(item) => void`), `busy?`, `headingLevel?` (`'h1'` or `'h2'`), `madeWith?` (a line such as "Made with Paw Sites"), `tagHref?` (`(tag) => string`; tags become links), `pageHref?` and `onpage?` (`(item) => void`; overlay only, the See full page link), `class?`. |
 | `LiveFrame` | component | A live page behind a poster: click to load the sandboxed iframe, a width toggle for sites, an "Open full screen" link. Props: `url`, `title`, `kind`, `poster?`, `tint`, `initial`, `autoload?` (iframe at once, server HTML included), `tall?` (the page's tall frame), `class?`. |
 | `DiscoverHeader` | component | The pitch: a title with an optional primary-coloured `accent`, a lead, children (search, chips) and an `aside` beside it on wide containers; compact under 36rem. Props: `title`, `accent?`, `lead?`, `as?` (`'h2'` default, `'h1'` on a page without its own header), `narrowLead?` (`'hide'` default, `'full'`), `children?`, `aside?`, `class?` (on the inner grid). |
@@ -349,7 +381,8 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 | `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim` or `Use this recipe` needing an account, or `null`. |
 | `mediaFor(item)` | helper | The playable media `{ kind, url }` for a studio item, or `null`. |
 | `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`. |
-| `isStudioKind(kind)` | helper | True for `image`, `video` and `music`. |
+| `isStudioKind(kind)` | helper | True for `image`, `video`, `motion` and `music`. |
+| `lengthLabel(seconds)` | helper | A video or loop's length: `0:12`, `1:02:05`, or `null` when unknown. |
 | `formatDiscoverDate(iso)`, `publishedDate(item)`, `updatedDate(item)` | helper | Hydration-stable dates: "Oct 22, 2026" in English and UTC, or `null`; the published date (`createdAt`, else `updatedAt`); the update date only when more than a day after the first publish. |
 | `creatorInitials(name)` | helper | Up to two initials for the avatar fallback: `Asha Rao` gives `AR`. |
 | `tintFor(id)`, `initialFor(title)`, `CARD_PALETTE` | helper | Placeholder art: a stable coloured theme token per id and the title's first letter. |

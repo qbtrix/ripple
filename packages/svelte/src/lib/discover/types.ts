@@ -5,11 +5,14 @@
 // primary action, the studio flag, the renderer) from these fields. The
 // creator (with an optional avatar), tags, publish and update times and the
 // remix source are optional: older listings and older consumers leave them
-// out, and a card simply draws less.
+// out, and a card simply draws less. So are the media's size, length and alt
+// text. A motion listing is a short silent loop: its media plays as 'video'.
+// The 'agent' kind is known to the types; its cards draw the plain fallback.
 
-export type StudioKind = 'image' | 'video' | 'music';
-export type DiscoverKind = 'site' | 'tool' | 'game' | StudioKind;
-/** How the media plays: a song's kind is 'music' but its media is 'audio'. */
+export type StudioKind = 'image' | 'video' | 'motion' | 'music';
+export type DiscoverKind = 'site' | 'tool' | 'game' | 'agent' | StudioKind;
+/** How the media plays: a song's kind is 'music' but its media is 'audio';
+ *  a motion loop's media is 'video'. */
 export type DiscoverMediaKind = 'image' | 'video' | 'audio';
 
 export interface DiscoverItem {
@@ -40,4 +43,11 @@ export interface DiscoverItem {
   updatedAt?: string | null;
   /** The listing this one was remixed from, by slug. */
   remixedFrom?: { slug: string; title: string } | null;
+  /** The media's size in pixels. With both, a tile keeps the media's shape. */
+  width?: number | null;
+  height?: number | null;
+  /** The length of a video or motion loop, in seconds. */
+  durationS?: number | null;
+  /** The maker's description of the picture, used as its alt text. */
+  alt?: string | null;
 }

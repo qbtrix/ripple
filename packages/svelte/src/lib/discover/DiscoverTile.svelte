@@ -12,7 +12,9 @@
      text-footnote, text-caption-1), the 10px picture radius and the hover lift
      match paw-enterprise's TemplateTile, the app's own tile. The usage line is
      left out at zero. With `href`, the art and the title are links; the art
-     link is decorative (the title carries the name). `target` and `rel` pass
+     link is decorative (the title carries the name) and is laid over the
+     picture rather than wrapped round it, so a motion loop's pause button
+     stays a separate control. `target` and `rel` pass
      through to both, for consumers whose item pages are off-site. With
      `onopen` too, a plain click on either opens the item in place (an
      overlay) and a modified click still follows the link. Renders fully on
@@ -76,13 +78,10 @@
   <div
     class="relative overflow-hidden rounded-2xl transition-transform duration-150 ease-out group-focus-within/tile:-translate-y-px group-hover/tile:-translate-y-px motion-reduce:transition-none motion-reduce:group-focus-within/tile:translate-y-0 motion-reduce:group-hover/tile:translate-y-0"
   >
-    {#snippet art()}
-      <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} tint={tintFor(item.id)} initial={initialFor(item.title)} />
-    {/snippet}
+    <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} mediaUrl={item.mediaUrl} alt={item.alt} durationS={item.durationS} width={item.width} height={item.height} tint={tintFor(item.id)} initial={initialFor(item.title)} />
     {#if href}
-      <a href={safeUrl(href)} {target} {rel} onclick={openInPlace} tabindex="-1" aria-hidden="true" class="block">{@render art()}</a>
-    {:else}
-      {@render art()}
+      <!-- Laid over the art, not wrapped round it, so a motion loop's pause button (z-2) stays its own control. -->
+      <a href={safeUrl(href)} {target} {rel} onclick={openInPlace} tabindex="-1" aria-hidden="true" class="absolute inset-0 z-[1]"></a>
     {/if}
     {#if item.featured}
       <Chip size="sm" variant="warning" label="Staff pick" class="absolute top-2 left-2" />

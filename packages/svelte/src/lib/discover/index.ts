@@ -40,6 +40,7 @@ export {
   publishedDate,
   updatedDate,
   creatorInitials,
+  lengthLabel,
   type DiscoverPrimary,
   type DiscoverRenderer,
 } from './item.js';

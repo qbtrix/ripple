@@ -28,6 +28,8 @@ describe('discoverSections', () => {
 
   it('types and audiences match the app', () => {
     expect(DISCOVER_TYPES[0]).toEqual({ value: 'all', label: 'All' });
+    expect(DISCOVER_TYPES.find((t) => t.value === 'agent')?.label).toBe('Agents');
+    expect(DISCOVER_TYPES.find((t) => t.value === 'motion')?.label).toBe('Motion');
     expect(DISCOVER_AUDIENCES.map((a) => a.label)).toEqual(['For my shop', 'For designers', 'Everyday tools', 'Just for fun']);
   });
 });
@@ -55,6 +57,13 @@ describe('groupSections', () => {
       ['play', ['game']],
       ['site', ['site']],
       ['more', ['fun-tool', 'no-audiences']],
+    ]);
+  });
+
+  it('motion is studio work; an agent lands in more until it gets its own section', () => {
+    expect(groupSections([it_('m', 'motion', { audiences: ['design'] }), it_('a', 'agent')]).map((s) => [s.key, s.items.map((i) => i.id)])).toEqual([
+      ['studio', ['m']],
+      ['more', ['a']],
     ]);
   });
 
@@ -91,6 +100,8 @@ describe('relatedHeading', () => {
     expect(relatedHeading('image')).toBe('More images');
     expect(relatedHeading('video')).toBe('More videos');
     expect(relatedHeading('music')).toBe('More music');
+    expect(relatedHeading('motion')).toBe('More motion');
+    expect(relatedHeading('agent')).toBe('More agents');
   });
 
   it('falls back for unknown kinds, prototype keys included', () => {
