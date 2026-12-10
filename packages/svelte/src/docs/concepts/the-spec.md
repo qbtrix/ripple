@@ -122,7 +122,7 @@ Widgets can also take their own `on_*` events, such as `on_complete` on a timer.
 }
 ```
 
-`each` reads `items` from state or from the data you pass in, not from an outer loop variable. A nested `each` over `{group.members}` renders nothing.
+`each` reads `items` from state or from the data you pass in. Inside another `each`, it can also loop an outer item's array: with `item_as: "section"` on the outer loop, an inner `each` over `{section.items}` repeats per item of that section. Both loops stay in scope, so a bind such as `sections.{s}.items.{i}.name` (with `index_as` set to `s` and `i`) writes into the nested array.
 
 ### aria
 

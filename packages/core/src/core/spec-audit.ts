@@ -77,17 +77,22 @@ const isRaw = (v: Obj) =>
 	(typeof v.type === 'string' && ['props', 'children', 'bind', 'show', 'items', 'condition'].some((k) => k in v));
 
 /** Every node of the raw tree with its pointer, parents first. */
-function nodesOf(ui: unknown): { node: Obj; at: string }[] {
-	const out: { node: Obj; at: string }[] = [];
-	const walk = (node: unknown, at: string) => {
+/** Every node with its pointer and the loop variable names in scope at it. */
+function nodesOf(ui: unknown): { node: Obj; at: string; loops: readonly string[] }[] {
+	const out: { node: Obj; at: string; loops: readonly string[] }[] = [];
+	const walk = (node: unknown, at: string, loops: readonly string[]) => {
 		if (!isObj(node)) return;
-		out.push({ node, at });
+		out.push({ node, at, loops });
+		const inner =
+			node.type === 'each'
+				? [...loops, String(node.item_as ?? 'item'), String(node.index_as ?? 'index')]
+				: loops;
 		for (const key of ['children', 'else_children']) {
 			const kids = node[key];
-			if (Array.isArray(kids)) kids.forEach((kid, i) => walk(kid, `${at}/${key}/${i}`));
+			if (Array.isArray(kids)) kids.forEach((kid, i) => walk(kid, `${at}/${key}/${i}`, inner));
 		}
 	};
-	walk(ui, '/ui');
+	walk(ui, '/ui', []);
 	return out;
 }
 
@@ -220,13 +225,14 @@ function leftoverItems(resolved: ResolvedNode[], where: Map<object, string>, ski
 }
 
 /** `each` nodes whose `items` path does not hold an array in the seed state. */
-function eachItems(nodes: { node: Obj; at: string }[], state: Obj): AuditItem[] {
+function eachItems(nodes: { node: Obj; at: string; loops: readonly string[] }[], state: Obj): AuditItem[] {
 	const items: AuditItem[] = [];
-	for (const { node, at } of nodes) {
+	for (const { node, at, loops } of nodes) {
 		if (node.type !== 'each') continue;
 		const raw = node.items;
 		const path = typeof raw === 'string' ? raw.replace(/^\{|\}$/g, '').trim() : '';
 		if (path.startsWith('data.')) continue; // host data, not in the spec
+		if (loops.includes(path.split('.')[0])) continue; // an outer loop's item, not state
 		const value = path ? getStatePath(state, path.replace(/^state\./, '')) : undefined;
 		if (!Array.isArray(value))
 			items.push({

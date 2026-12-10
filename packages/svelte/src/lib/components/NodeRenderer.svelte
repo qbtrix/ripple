@@ -400,10 +400,18 @@
 
 		// Resolve the items path
 		const path = node.items.replace(/^\{|\}$/g, '').trim();
+		const head = path.split('.')[0];
 		let items: unknown;
 
-		// Check data store first
-		if (path.startsWith('data.') && dataStore) {
+		// An outer loop variable first (`{section.items}`, a nested each), then
+		// the data store, then state. Same order as resolve-tree.ts.
+		if (loopContext && head !== 'state' && head !== 'data' && Object.hasOwn(loopContext, head)) {
+			let cur: unknown = loopContext;
+			for (const part of path.split('.')) {
+				cur = cur !== null && typeof cur === 'object' ? (cur as Record<string, unknown>)[part] : undefined;
+			}
+			items = cur;
+		} else if (path.startsWith('data.') && dataStore) {
 			const dataPath = path.replace(/^data\./, '');
 			items = dataStore[dataPath];
 		} else if (dataStore && dataStore[path]) {

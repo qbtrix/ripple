@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-10T04:29:19.545Z",
+  "generatedAt": "2026-12-10T04:31:50.692Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -4717,7 +4717,7 @@
         "items": {
           "type": "string",
           "required": true,
-          "description": "State path or expression resolving to an array, e.g. \"{state.users}\"."
+          "description": "State path to an array, e.g. \"{state.users}\". Inside another each, it may start with the outer item name to loop that item's array, e.g. \"{section.items}\"."
         },
         "item_as": {
           "type": "string",

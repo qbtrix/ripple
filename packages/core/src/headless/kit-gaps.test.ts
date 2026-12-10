@@ -93,3 +93,56 @@ describe('ids and remove inside each', () => {
 		expect(warn).toHaveBeenCalled();
 	});
 });
+
+describe('nested each over loop context', () => {
+	const menu = () =>
+		node({
+			type: 'each',
+			items: '{state.sections}',
+			item_as: 'section',
+			index_as: 's',
+			children: [
+				{
+					type: 'each',
+					items: '{section.items}',
+					item_as: 'dish',
+					index_as: 'i',
+					children: [{ type: 'input', bind: 'sections.{s}.items.{i}.name', props: { label: '{section.title}: {dish.name}' } }]
+				}
+			]
+		});
+
+	it('loops the outer item array, with both loops in scope', () => {
+		const tree = resolveTree(menu(), {
+			state: {
+				sections: [
+					{ title: 'Starters', items: [{ name: 'Soup' }, { name: 'Bread' }] },
+					{ title: 'Mains', items: [{ name: 'Pie' }] }
+				]
+			}
+		});
+		expect(tree.nodes.map((n) => n.props.label)).toEqual(['Starters: Soup', 'Starters: Bread', 'Mains: Pie']);
+		expect(tree.nodes.map((n) => n.bind?.path)).toEqual([
+			'sections.0.items.0.name',
+			'sections.0.items.1.name',
+			'sections.1.items.0.name'
+		]);
+	});
+
+	it('an outer item without the array renders no rows', () => {
+		const tree = resolveTree(menu(), { state: { sections: [{ title: 'Empty' }] } });
+		expect(tree.nodes).toEqual([]);
+	});
+
+	it('a path not naming a loop variable still reads state', () => {
+		const tree = resolveTree(
+			node({
+				type: 'each',
+				items: '{state.a}',
+				children: [{ type: 'each', items: '{b}', children: [{ type: 'text', props: { text: '{item}' } }] }]
+			}),
+			{ state: { a: [1], b: ['x', 'y'] } }
+		);
+		expect(tree.nodes.map((n) => n.props.text)).toEqual(['x', 'y']);
+	});
+});

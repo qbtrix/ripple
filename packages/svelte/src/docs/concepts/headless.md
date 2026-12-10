@@ -218,4 +218,4 @@ const rt = new RippleHeadless({ spec, store });
 
 ## Known limit
 
-`each` reads `items` from state or from `data`, never from an outer loop variable, so a nested `each` over `{group.members}` resolves to nothing. The Svelte renderer behaves the same way.
+`each` reads `items` from an outer loop variable when the path starts with one, so a nested `each` over `{group.members}` loops that group's members. Otherwise it reads `data`, then state. The Svelte renderer follows the same order.
