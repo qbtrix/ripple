@@ -8,8 +8,8 @@
      over `onremix`. In a compact tile (under 15rem, the tile's container
      query) the Remix icon hides, the ⋯ copy covers it, and the primary pill
      narrows.
-     Site and agent cards get no Remix icon: their primary (Claim, Add to
-     Paw OS) already copies. Each
+     Site and agent cards get no Remix icon: their primary (Claim, Chat with
+     this agent) already copies. Each
      control renders only when its callback is passed, so a static page gets
      just the links. The live link points at user-submitted content, so it
      carries rel="nofollow ugc noopener noreferrer": no rank, no window handle,
@@ -52,7 +52,7 @@
 
   const primary = $derived(primaryFor(item));
   const media = $derived(mediaFor(item));
-  // Site, studio and agent primaries (Claim, Use this recipe, Add to Paw OS) already are the copy.
+  // Site, studio and agent primaries (Claim, Use this recipe, Chat with this agent) already are the copy.
   const remixIcon = $derived(!isStudioKind(item.kind) && item.kind !== 'site' && item.kind !== 'agent');
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>

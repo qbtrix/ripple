@@ -249,7 +249,7 @@ describe('motion, length, size and alt text', () => {
     expect(body).toContain('Gmail · Slack · Notion · Drive');
     expect(body).toContain('+2');
     expect(body).not.toContain('Calendar');
-    expect(body).toContain('Add to Paw OS');
+    expect(body).toContain('Chat with this agent');
     expect(body).not.toContain('aria-label="Remix ');
     const row = render(DiscoverRow, { props: { item: agent } }).body;
     expect(row).toContain('Gmail · Slack · Notion · Drive');
