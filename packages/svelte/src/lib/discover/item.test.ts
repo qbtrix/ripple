@@ -3,7 +3,7 @@
 // hydration never rewrites a card), the "updated" rule (only when it is more
 // than a day after the first publish), and avatar initials.
 import { describe, expect, it } from 'vitest';
-import { creatorInitials, formatDiscoverDate, isStudioKind, lengthLabel, mediaFor, primaryFor, publishedDate, rendererFor, updatedDate } from './item.js';
+import { addedLabel, agentConnectors, agentInfo, creatorInitials, formatDiscoverDate, isStudioKind, lengthLabel, mediaFor, primaryFor, publishedDate, rendererFor, updatedDate, usageLabel } from './item.js';
 import type { DiscoverItem } from './types.js';
 
 const base: DiscoverItem = { id: 'a', kind: 'tool', mediaKind: null, title: 'A', desc: '', imageUrl: null, remixCount: 0, featured: false };
@@ -76,11 +76,44 @@ describe('motion and agent kinds', () => {
     expect(rendererFor(motion)).toBe('media');
   });
 
-  it('an agent is not studio work and falls back to the plain card', () => {
+  it('an agent is not studio work: Add to Paw OS through the remix path, its own renderer', () => {
     expect(isStudioKind('agent')).toBe(false);
-    expect(primaryFor(agent)).toBeNull();
-    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })?.label).toBe('Use');
-    expect(rendererFor(agent)).toBe('art');
-    expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('art');
+    expect(primaryFor(agent)).toEqual({ label: 'Add to Paw OS', href: null, needsAccount: true });
+    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })).toEqual({ label: 'Add to Paw OS', href: null, needsAccount: true });
+    expect(rendererFor(agent)).toBe('agent');
+    expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('agent');
+  });
+});
+
+describe('agent helpers', () => {
+  const agent: DiscoverItem = { ...base, kind: 'agent', remixCount: 3 };
+  const withNeeds = (needs: unknown) => ({ ...agent, agent: { does: '', starters: [], sample: [], needs } as unknown as DiscoverItem['agent'] });
+
+  it('agents count adds', () => {
+    expect(addedLabel(0)).toBe('Not added yet');
+    expect(addedLabel(1)).toBe('1 added');
+    expect(addedLabel(1500)).toBe('1.5k added');
+    expect(usageLabel(agent)).toBe('3 added');
+    expect(usageLabel({ ...agent, kind: 'tool' })).toBe('3 remixes');
+  });
+
+  it('agentConnectors trims, drops blanks, caps at max and counts the rest', () => {
+    expect(agentConnectors(withNeeds([' Gmail ', '', '  ', 'Slack']))).toEqual({ names: ['Gmail', 'Slack'], more: 0 });
+    expect(agentConnectors(withNeeds(['a', 'b', 'c', 'd', 'e', 'f']))).toEqual({ names: ['a', 'b', 'c', 'd'], more: 2 });
+    expect(agentConnectors(withNeeds(['a', 'b', 'c']), 2)).toEqual({ names: ['a', 'b'], more: 1 });
+    expect(agentConnectors(withNeeds([]))).toEqual({ names: [], more: 0 });
+    expect(agentConnectors(agent)).toEqual({ names: [], more: 0 });
+  });
+
+  it('agentConnectors is empty for any kind but agent', () => {
+    expect(agentConnectors({ ...withNeeds(['Gmail']), kind: 'tool' })).toEqual({ names: [], more: 0 });
+  });
+
+  it('agentInfo fills a partial payload and drops an empty one', () => {
+    const partial = { ...agent, agent: { does: null, needs: null, sample: [{ role: 'bot', text: ' Hi ' }, { role: 'user', text: null }, null] } as unknown as DiscoverItem['agent'] };
+    expect(agentInfo(partial)).toEqual({ does: '', needs: [], starters: [], sample: [{ role: 'agent', text: 'Hi' }] });
+    expect(agentInfo({ ...agent, agent: {} as DiscoverItem['agent'] })).toBeNull();
+    expect(agentInfo(agent)).toBeNull();
+    expect(agentInfo({ ...partial, kind: 'tool' })).toBeNull();
   });
 });

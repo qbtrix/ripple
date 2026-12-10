@@ -122,7 +122,8 @@ website can redirect them.
 
 The body is picked by `rendererFor(item)`: `'media'` (a studio item with a
 playable `mediaUrl`, via `DetailMedia`), `'frame'` (a site, game or tool with
-an http(s) `liveUrl`, via `LiveFrame`), else `'art'` (`ItemArt`). Below it:
+an http(s) `liveUrl`, via `LiveFrame`), `'agent'` (an agent: its avatar and
+its `agent` block), else `'art'` (`ItemArt`). Below it:
 title and line; a creator row when `creator` is set (avatar, "By <name>",
 "Published <date>", and "· Updated <date>" when the update is more than a day
 after the first publish); the usage line when `showUsage(item)` (never "No
@@ -181,9 +182,22 @@ view uses.
   is laid over the picture, under the button, so the two never nest. The
   detail view plays the loop the same way, with controls. List rows show the
   poster, the badge and the length, not the loop.
-- **Agent** is known to the types and the tabs, and draws as a plain card for
-  now: no studio flag, `Use` when it has a `liveUrl`, the art in the detail
-  view, the "More to try" section.
+- **Agent** is an assistant someone set up. Its primary is "Add to Paw OS",
+  which needs an account and goes through `remixHref` / `onremix` like a
+  studio recipe, so there is no separate Remix icon or button. Its art is the
+  avatar (`imageUrl`) in a circle, or a neutral monogram without one (sized
+  off the frame, so it shrinks in a row). A tile
+  or row shows the one line and up to four connector names ("Gmail · Slack ·
+  Notion · Drive +2", from `agentConnectors(item)`). The optional `agent`
+  block (`{ does, needs, starters, sample }`) fills the detail view: "What it
+  does", "What it connects to" (chips), "Try asking" (the starters) and the
+  sample chat as a two-sided transcript. It always follows the title (on a
+  page, in the info panel after the actions; in an overlay, under the title),
+  so its headings sit one level below it. Missing arrays, null text and blank
+  entries are dropped, empty parts are left out, and an agent with no block
+  still draws its card. All agent text renders as text, never HTML. The
+  usage line counts adds ("3 added", with a plus icon). It lands in the
+  "More to try" section.
 
 Four optional media fields:
 
@@ -354,7 +368,7 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 |---|---|---|
 | `DiscoverTile` | component | One item in a grid or shelf: art, title, one line, the creator line, usage (hidden at zero) and published date, actions; compact under 15rem. Props: `item`, `href?`, `target?`, `rel?`, `remixHref?` (Remix as a link; wins over `onremix`), `onremix?`, `onreport?`, `onopen?`, `oncopylink?` (`(item, href) => void`), `busy?`, `class?`. |
 | `DiscoverRow` | component | The same item as a list row (`role="listitem"`). Same props as the tile. |
-| `ItemArt` | component | The picture, 16:9 unless `width` and `height` are given: the image, a tinted placeholder with the title's initial, a music cover, or a motion item's silent loop with a pause/play button; a play badge on a video, a "Motion" badge on a loop, and the length on either. Props: `imageUrl`, `title`, `mediaKind?`, `kind?`, `mediaUrl?` (the loop), `alt?`, `durationS?`, `width?`, `height?`, `tint`, `initial`, `class?`. |
+| `ItemArt` | component | The picture, 16:9 unless `width` and `height` are given: the image, a tinted placeholder with the title's initial, a music cover, a motion item's silent loop with a pause/play button, or an agent's avatar (a neutral monogram without one); a play badge on a video, a "Motion" badge on a loop, and the length on either. Props: `imageUrl`, `title`, `mediaKind?`, `kind?`, `mediaUrl?` (the loop), `alt?`, `durationS?`, `width?`, `height?`, `tint`, `initial`, `class?`. |
 | `DetailMedia` | component | The detail view's media: `<video>` with poster, a motion loop (muted, looped, controls, plays after mount unless reduced motion), music cover plus `<audio>`, or the full image. Props: `item`, `class?`. |
 | `ItemDetail` | component | One item in full, for its page or an overlay body. Props: `item`, `layout` (`'page'` or `'overlay'`), `compact?`, `href?`, `remixHref?`, `onremix?`, `onreport?`, `oncopylink?` (`(item) => void`), `busy?`, `headingLevel?` (`'h1'` or `'h2'`), `madeWith?` (a line such as "Made with Paw Sites"), `tagHref?` (`(tag) => string`; tags become links), `pageHref?` and `onpage?` (`(item) => void`; overlay only, the See full page link), `class?`. |
 | `LiveFrame` | component | A live page behind a poster: click to load the sandboxed iframe, a width toggle for sites, an "Open full screen" link. Props: `url`, `title`, `kind`, `poster?`, `tint`, `initial`, `autoload?` (iframe at once, server HTML included), `tall?` (the page's tall frame), `class?`. |
@@ -372,21 +386,22 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 | `itemHref(kind, idOrSlug)` | helper | The item's page: `/discover/<slug>` for every kind. |
 | `LEGACY_ITEM_PREFIXES` | constant | The old per-kind folders, for redirects: `{ tool: '/free-tools/', game: '/play/', site: '/templates/' }`. |
 | `isPlainClick(event)` | helper | True for an unmodified primary-button click, the one a card may take over. |
-| `rendererFor(item)` | helper | `'media'`, `'frame'` or `'art'`: what the detail view shows. |
+| `rendererFor(item)` | helper | `'media'`, `'frame'`, `'agent'` or `'art'`: what the detail view shows. |
 | `showUsage(item)` | helper | False at zero, so the usage line can be left out. |
 | `httpUrl(raw)` | helper | The url when it is http(s), else `null`. |
 | `frameSandbox(url)`, `isTrustedFrameHost(url)`, `LIVE_FRAME_TRUSTED_HOST_SUFFIX` | helper | The live frame's sandbox: `allow-same-origin` only for https on a `.pawsites.workers.dev` subdomain. |
 | `DISCOVER_TYPES`, `DISCOVER_AUDIENCES` | constant | The type tabs and the audience chips. |
 | `discoverSections(brand)`, `groupSections(items)`, `sectionFilter(key)`, `relatedHeading(kind)` | helper | The shared section copy, grouping, "All …" filters and related heading (see above). |
-| `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim` or `Use this recipe` needing an account, or `null`. |
+| `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim`, `Use this recipe` or `Add to Paw OS` needing an account, or `null`. |
 | `mediaFor(item)` | helper | The playable media `{ kind, url }` for a studio item, or `null`. |
-| `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`. |
+| `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`; for an agent `Not added yet`, `1 added`. |
 | `isStudioKind(kind)` | helper | True for `image`, `video`, `motion` and `music`. |
+| `agentConnectors(item, max = 4)` | helper | An agent's connector names for a card, `{ names, more }`; empty for other kinds. |
 | `lengthLabel(seconds)` | helper | A video or loop's length: `0:12`, `1:02:05`, or `null` when unknown. |
 | `formatDiscoverDate(iso)`, `publishedDate(item)`, `updatedDate(item)` | helper | Hydration-stable dates: "Oct 22, 2026" in English and UTC, or `null`; the published date (`createdAt`, else `updatedAt`); the update date only when more than a day after the first publish. |
 | `creatorInitials(name)` | helper | Up to two initials for the avatar fallback: `Asha Rao` gives `AR`. |
 | `tintFor(id)`, `initialFor(title)`, `CARD_PALETTE` | helper | Placeholder art: a stable coloured theme token per id and the title's first letter. |
-| `DiscoverItem`, `DiscoverKind`, `DiscoverMediaKind`, `StudioKind`, `DiscoverPrimary` | type | The item shape and its unions. Consumers map their wire format onto `DiscoverItem`. |
+| `DiscoverItem`, `DiscoverKind`, `DiscoverMediaKind`, `StudioKind`, `DiscoverPrimary`, `DiscoverAgent` | type | The item shape and its unions. Consumers map their wire format onto `DiscoverItem`. |
 | `DiscoverView`, `DiscoverOption` | type | A view mode; a filter choice `{ value, label, href? }`. |
 | `DiscoverRenderer`, `DiscoverSectionKey`, `DiscoverAudience`, `DiscoverSectionCopy`, `GroupableItem` | type | The renderer union; a section key; an audience; a section's copy; what `groupSections` needs. |
 

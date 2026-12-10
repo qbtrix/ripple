@@ -7,7 +7,9 @@
 // remix source are optional: older listings and older consumers leave them
 // out, and a card simply draws less. So are the media's size, length and alt
 // text. A motion listing is a short silent loop: its media plays as 'video'.
-// The 'agent' kind is known to the types; its cards draw the plain fallback.
+// An agent listing carries an optional `agent` block (what it does, the
+// connectors it needs, starter prompts, a sample chat); without one its card
+// and detail still draw from the common fields.
 
 export type StudioKind = 'image' | 'video' | 'motion' | 'music';
 export type DiscoverKind = 'site' | 'tool' | 'game' | 'agent' | StudioKind;
@@ -50,4 +52,14 @@ export interface DiscoverItem {
   durationS?: number | null;
   /** The maker's description of the picture, used as its alt text. */
   alt?: string | null;
+  /** An agent's details: what it does, the connectors it needs, starter prompts and a sample chat. */
+  agent?: DiscoverAgent | null;
+}
+
+export interface DiscoverAgent {
+  does: string;
+  starters: string[];
+  /** Connector names, e.g. "Gmail". */
+  needs: string[];
+  sample: { role: 'user' | 'agent'; text: string }[];
 }

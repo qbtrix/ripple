@@ -1,6 +1,7 @@
 <!-- discover/DiscoverRow.svelte — one Discover item in a list: a small copy of
-     the same picture, title, one line and the creator line (only with a
-     creator), the usage count and published date, then the actions.
+     the same picture, title, one line, an agent's first four connector names,
+     the creator line (only with a creator), the usage count and published
+     date, then the actions.
      Built for scanning many items at once. With `href`, the art and the title are
      links; the art link is decorative. `target` and `rel` pass through to
      both, for consumers whose item pages are off-site; with `onopen` too, a
@@ -11,13 +12,14 @@
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import GitFork from '@lucide/svelte/icons/git-fork';
+  import Plus from '@lucide/svelte/icons/plus';
   import Chip from '../widgets/display/Chip.svelte';
   import { cn } from '$lib/utils.js';
   import ItemActions from './ItemActions.svelte';
   import ItemArt from './ItemArt.svelte';
   import { initialFor, tintFor } from './art.js';
   import { isPlainClick } from './href.js';
-  import { publishedDate, showUsage, usageLabel } from './item.js';
+  import { agentConnectors, publishedDate, showUsage, usageLabel } from './item.js';
   import CreatorLine from './CreatorLine.svelte';
   import type { DiscoverItem } from './types.js';
 
@@ -55,6 +57,7 @@
   } = $props();
 
   const published = $derived(publishedDate(item));
+  const connectors = $derived(agentConnectors(item));
 
   function openInPlace(e: MouseEvent) {
     if (!onopen || !isPlainClick(e)) return;
@@ -84,11 +87,16 @@
       {#if item.featured}<Chip size="sm" variant="warning" label="Staff pick" />{/if}
     </span>
     <span class="truncate text-footnote text-muted-foreground">{item.desc}</span>
+    {#if connectors.names.length}
+      <p class="m-0 mt-0.5 truncate text-caption-1 text-muted-foreground" data-testid="discover-agent-connectors">
+        <span class="sr-only">Connects to </span>{connectors.names.join(' · ')}{#if connectors.more}<span class="tabular-nums"> +{connectors.more}</span>{/if}
+      </p>
+    {/if}
     <CreatorLine creator={item.creator} class="mt-0.5" />
   </div>
   <div class="hidden w-40 shrink-0 flex-col gap-0.5 text-caption-1 text-muted-foreground md:flex" data-testid="discover-meta">
     {#if showUsage(item)}
-      <span class="inline-flex items-center gap-1 tabular-nums"><GitFork class="size-3" aria-hidden="true" />{usageLabel(item)}</span>
+      <span class="inline-flex items-center gap-1 tabular-nums">{#if item.kind === 'agent'}<Plus class="size-3" aria-hidden="true" />{:else}<GitFork class="size-3" aria-hidden="true" />{/if}{usageLabel(item)}</span>
     {/if}
     {#if published}<span class="tabular-nums">{published}</span>{/if}
   </div>
