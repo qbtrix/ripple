@@ -89,15 +89,15 @@
   aria-label={alt?.trim() || `Sample chat with ${title}`}
   data-testid="discover-agent-art"
 >
-  <div class="absolute inset-0 flex flex-col justify-center gap-[0.55em] p-[1.4em] text-[clamp(9px,3.4cqw,19px)] leading-[1.3] select-none" aria-hidden="true">
+  <div class="absolute inset-0 flex flex-col justify-center gap-[0.55em] p-[1.4em] text-[clamp(9px,3.6cqw,19px)] leading-[1.3] select-none @max-[15rem]/art:gap-[0.4em] @max-[15rem]/art:px-[0.9em] @max-[15rem]/art:py-[0.6em]" aria-hidden="true">
     {#if ask}
-      <p class={cn(bubble, 'ml-auto line-clamp-1 max-w-[78%] rounded-br-[0.3em] bg-ripple-accent text-ripple-accent-foreground')} data-testid="discover-agent-art-ask">{ask}</p>
+      <p class={cn(bubble, 'ml-auto max-w-[78%] rounded-br-[0.3em] bg-ripple-accent text-ripple-accent-foreground')} data-testid="discover-agent-art-ask"><span class="line-clamp-1">{ask}</span></p>
     {/if}
     {#if reply}
       <div class="flex max-w-[88%] items-end gap-[0.45em]">
         {#if showImage}
           <img
-            class="size-[1.9em] shrink-0 rounded-full border border-border object-cover"
+            class="size-[2.2em] shrink-0 rounded-full border border-border object-cover"
             src={safeUrl(src, { kind: 'resource' })}
             alt=""
             loading="lazy"
@@ -106,17 +106,17 @@
             onerror={() => (failedSrc = src)}
           />
         {:else}
-          <span class="grid size-[1.9em] shrink-0 place-items-center rounded-full border border-border bg-background text-[0.85em] font-semibold text-muted-foreground" data-testid="discover-agent-monogram">{initial}</span>
+          <span class="grid size-[2.2em] shrink-0 place-items-center rounded-full border border-border bg-background text-[0.9em] font-semibold text-muted-foreground" data-testid="discover-agent-monogram">{initial}</span>
         {/if}
-        <p class={cn(bubble, 'line-clamp-2 rounded-bl-[0.3em] border border-border bg-background text-foreground shadow-xs @max-[15rem]/art:line-clamp-1')} data-testid="discover-agent-art-reply">{reply}</p>
+        <p class={cn(bubble, 'rounded-bl-[0.3em] border border-border bg-background text-foreground shadow-xs')} data-testid="discover-agent-art-reply"><span class="line-clamp-2 @max-[15rem]/art:line-clamp-1">{reply}</span></p>
       </div>
     {/if}
     {#if glyphs.length}
       <div class="mt-[0.15em] flex items-center gap-[0.35em] text-muted-foreground">
         {#each glyphs as glyph, i (i)}
           {@const Icon = ICONS[glyph]}
-          <span class="grid size-[1.8em] place-items-center rounded-[0.5em] border border-border bg-background/85" data-glyph={glyph}>
-            <Icon class="size-[1em]" />
+          <span class="grid size-[2em] place-items-center rounded-[0.55em] border border-border bg-background/90 text-foreground/70 @max-[15rem]/art:size-[1.8em]" data-glyph={glyph}>
+            <Icon class="size-[1.1em]" />
           </span>
         {/each}
         {#if more}<span class="pl-[0.15em] text-[0.85em] font-medium tabular-nums">+{more}</span>{/if}
