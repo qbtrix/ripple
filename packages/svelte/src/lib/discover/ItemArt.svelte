@@ -2,9 +2,12 @@
      both `width` and `height` are known (then the box keeps the media's
      shape, clamped to 1:3 .. 3:1). It draws one of: the image; a tinted
      placeholder with the title's initial; a music cover for a song with no
-     picture; a motion item's silent loop over its poster; or an agent's
-     avatar in a circle, with a neutral monogram (sized off the frame's width,
-     so it shrinks in a row) when there is no picture or it fails. Badges sit
+     picture; a motion item's silent loop over its poster; or, for an agent,
+     its chat art (AgentArt: one exchange and its connector glyphs) when
+     `agent` has something to say, else its avatar in a circle, with a neutral
+     monogram (sized off the frame's width, so it shrinks in a row) when there
+     is no picture or it fails. A list row passes no `agent`, so it keeps the
+     small avatar. Badges sit
      bottom-right: a play badge on every video, a "Motion" badge on a loop,
      and the length ("0:12") on either when known. Props in, markup out: the
      <img> and the loop's <video> are in the server HTML. The loop carries
@@ -24,9 +27,11 @@
   import Pause from '@lucide/svelte/icons/pause';
   import Play from '@lucide/svelte/icons/play';
   import { cn } from '$lib/utils.js';
+  import AgentArt from './AgentArt.svelte';
+  import { agentPreview } from './art.js';
   import { autoplayLoop } from './autoplay.js';
   import { httpUrl, lengthLabel } from './item.js';
-  import type { DiscoverKind, DiscoverMediaKind } from './types.js';
+  import type { DiscoverAgent, DiscoverKind, DiscoverMediaKind } from './types.js';
 
   let {
     imageUrl,
@@ -40,6 +45,7 @@
     height = null,
     tint,
     initial,
+    agent = null,
     class: className,
   }: {
     imageUrl: string | null;
@@ -60,10 +66,13 @@
     tint: string;
     /** The placeholder's glyph, from initialFor(). */
     initial: string;
+    /** An agent's cleaned block (agentInfo); with something to say it draws the chat art. */
+    agent?: DiscoverAgent | null;
     class?: string;
   } = $props();
 
   const src = $derived(httpUrl(imageUrl));
+  const preview = $derived(kind === 'agent' ? agentPreview(agent) : null);
   // Keyed on the url, so a new picture gets its own try without an effect.
   let failedSrc = $state<string | null>(null);
   const showImage = $derived(src !== null && failedSrc !== src);
@@ -104,7 +113,9 @@
   {/if}
 {/snippet}
 
-{#if kind === 'agent'}
+{#if preview}
+  <AgentArt ask={preview.ask} reply={preview.reply} needs={agent?.needs ?? []} {imageUrl} {title} {alt} {tint} {initial} class={className} />
+{:else if kind === 'agent'}
   <!-- An agent: its avatar in a circle, or a neutral monogram (no tint, it is a someone, not a picture). -->
   <div class={cn(frameClass, '@container grid place-items-center bg-muted', className)} style={ratio}>
     {#if showImage}

@@ -234,6 +234,58 @@ describe('motion, length, size and alt text', () => {
     expect(body).toContain('discover-motion-badge');
   });
 
+  it('an agent with a sample chat draws it as art: the exchange, the avatar and generic connector marks', () => {
+    const agent: DiscoverItem = {
+      ...tool,
+      kind: 'agent',
+      liveUrl: null,
+      imageUrl: 'https://cdn.example.com/avatar.png',
+      agent: {
+        does: 'Sorts the inbox.',
+        starters: ['Sort today'],
+        needs: ['Gmail', 'Google Calendar', 'Slack', 'Notion', 'Linear'],
+        sample: [
+          { role: 'user', text: 'What needs me <today>?' },
+          { role: 'agent', text: 'Three emails need a reply.' },
+        ],
+      },
+    };
+    const { body } = render(DiscoverTile, { props: { item: agent, remixHref: '/app/add/x' } });
+    // The art runs from its frame to the tile's title.
+    const art = body.slice(body.indexOf('data-testid="discover-agent-art"'), body.indexOf('<h3'));
+    expect(art.length).toBeGreaterThan(100);
+    // One image to assistive tech, named for the agent; the bubble text is decoration (the real text is in the tile and page).
+    expect(body).toMatch(/role="img"[^>]*aria-label="Sample chat with Invoice maker"[^>]*data-testid="discover-agent-art"/);
+    expect(art).toContain('aria-hidden="true"');
+    expect(art).toContain('What needs me &lt;today>?');
+    expect(art).toContain('Three emails need a reply.');
+    expect(art).toContain('data-glyph="mail"');
+    expect(art).toContain('data-glyph="calendar"');
+    expect(art).toContain('data-glyph="chat"');
+    expect(art).toContain('data-glyph="doc"');
+    expect(art).toContain('+1');
+    // The avatar inside is decoration, and no brand mark or colour is drawn.
+    expect(art).toMatch(/<img[^>]*alt=""/);
+    expect(art).not.toMatch(/#[0-9a-f]{6}/i);
+    expect(body).not.toContain('discover-agent-monogram');
+  });
+
+  it('an agent with only what it does still gets the art; one with nothing keeps the plain avatar', () => {
+    const base: DiscoverItem = { ...tool, kind: 'agent', liveUrl: null, imageUrl: null };
+    const doesOnly = render(DiscoverTile, { props: { item: { ...base, agent: { does: 'Plans trips.', starters: [], needs: [], sample: [] } } } }).body;
+    expect(doesOnly).toContain('data-testid="discover-agent-art"');
+    expect(doesOnly).toContain('Plans trips.');
+    expect(doesOnly).not.toContain('data-glyph=');
+    const empty = render(DiscoverTile, { props: { item: { ...base, agent: null } } }).body;
+    expect(empty).not.toContain('discover-agent-art');
+    expect(empty).toContain('discover-agent-monogram');
+  });
+
+  it('a list row keeps the small avatar, not the chat art', () => {
+    const item: DiscoverItem = { ...tool, kind: 'agent', liveUrl: null, agent: { does: 'Plans trips.', starters: [], needs: [], sample: [] } };
+    expect(render(DiscoverRow, { props: { item } }).body).not.toContain('discover-agent-art');
+  });
+
   it('an agent tile shows its avatar, its line and up to four connectors', () => {
     const agent: DiscoverItem = {
       ...tool,

@@ -184,9 +184,14 @@ view uses.
   poster, the badge and the length, not the loop.
 - **Agent** is an assistant someone set up. Its primary is "Chat with this agent",
   which needs an account (the app opens a chat with your copy of it) and goes through `remixHref` / `onremix` like a
-  studio recipe, so there is no separate Remix icon or button. Its art is the
-  avatar (`imageUrl`) in a circle, or a neutral monogram without one (sized
-  off the frame, so it shrinks in a row). A tile
+  studio recipe, so there is no separate Remix icon or button. Its art on a tile and in the detail hero is drawn from the listing, not
+  uploaded: one chat exchange (`agentPreview`: the sample's first user line and
+  the reply after it, else the first starter and what it does) beside the
+  avatar or monogram, plus a generic glyph per connector it needs
+  (`connectorGlyph`; never a brand logo or colour, "+N" past four). To screen
+  readers it is one image, "Sample chat with <title>". An agent with nothing to
+  say, and every list row, keeps the plain avatar in a circle, or a neutral
+  monogram without one (sized off the frame, so it shrinks in a row). A tile
   or row shows the one line and up to four connector names ("Gmail · Slack ·
   Notion · Drive +2", from `agentConnectors(item)`). The optional `agent`
   block (`{ does, needs, starters, sample }`) fills the detail view: "What it
