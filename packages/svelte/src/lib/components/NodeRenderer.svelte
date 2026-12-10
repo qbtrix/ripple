@@ -30,6 +30,8 @@
     half-parsed node that throws usually renders once the rest arrives. After
     the stream ends, and for a plain spec, a throw shows ErrorState and is
     reported to the 'ui-render-error' context (Ripple's `onRenderError`).
+  - An `id` with a `{...}` placeholder resolves for the widget's `id` prop;
+    keys and `data-ripple-node` keep the template.
   - Node-level `aria` resolves to `aria-<key>` props after the widget's own
     props; a widget that does not declare one drops it.
   - `data-ripple-node` / `data-ripple-type` are stamped last into widgetProps
@@ -355,6 +357,13 @@
 		return out;
 	});
 
+	// An id with a placeholder (`row-{index}`) resolves for the widget, so ids
+	// inside `each` stay unique. Keys and `data-ripple-node` keep the template:
+	// they name the spec node, not the row.
+	const resolvedId = $derived(
+		node.id?.includes('{') ? String(resolveString(node.id, getResolverContext()) ?? '') : node.id
+	);
+
 	const resolvedClass = $derived.by(() => {
 		if (!node.class) return undefined;
 		if (hasExpressions(node.class)) {
@@ -555,7 +564,7 @@
 		{@const actionsKids = childBuckets.actions ?? []}
 		{@const actionsKeys = kidKeys(actionsKids)}
 		{@const widgetProps = {
-			id: node.id,
+			id: resolvedId,
 			...(resolvedClass !== undefined && { class: resolvedClass }),
 			...resolvedProps,
 			...resolvedAria,

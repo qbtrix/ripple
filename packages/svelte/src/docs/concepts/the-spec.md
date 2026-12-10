@@ -52,7 +52,7 @@ Every node in the tree has this shape:
 ```ts
 interface UINode {
   type: string;                    // a widget from the catalog, or 'if' / 'each'
-  id?: string;                     // stable id, used by `invoke` and editors
+  id?: string;                     // stable id, used by `invoke` and editors; "row-{index}" resolves per row
   props?: Record<string, any>;     // the widget's own props
   children?: UINode[];
   bind?: string;                   // two-way binding to a state path

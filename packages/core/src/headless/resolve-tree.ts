@@ -196,7 +196,9 @@ function resolveNode(node: UINode, ctx: ResolveContext): ResolvedNode[] {
 		source: node
 	};
 
-	if (node.id) resolved.id = node.id;
+	// An id with a placeholder (`row-{index}`) resolves, so ids inside `each`
+	// stay unique; `source.id` keeps the template.
+	if (node.id) resolved.id = node.id.includes('{') ? String(resolveString(node.id, rctx) ?? '') : node.id;
 	if (node.slot) resolved.slot = node.slot;
 
 	if (node.class) {
