@@ -58,15 +58,21 @@
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>
 
-{#snippet primaryText(p: DiscoverPrimary)}{#if p.short}<span class="@max-[10rem]/tile:hidden">{p.label}</span><span class="hidden @max-[10rem]/tile:inline">{p.short}</span>{:else}{p.label}{/if}{/snippet}
+<!-- A primary with a `short` word (an agent) swaps to it on a very narrow tile. The other
+     kinds keep their plain label, so their markup is unchanged for consumers. -->
+{#snippet shortText(p: DiscoverPrimary, short: string)}<span class="@max-[10rem]/tile:hidden">{p.label}</span><span class="hidden @max-[10rem]/tile:inline">{short}</span>{/snippet}
 
 <div class={cn('flex shrink-0 items-center gap-0.5', className)}>
   {#if primary?.href}
     <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(primary.href)} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${primary.label} ${item.title} (opens in a new tab)`}>{primary.label}</Button>
+  {:else if primary?.short && hasRemixLink}
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)} aria-label={`${primary.label} ${item.title}`}>{@render shortText(primary, primary.short)}</Button>
   {:else if primary && hasRemixLink}
-    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)} aria-label={primary.short ? `${primary.label} ${item.title}` : undefined}>{@render primaryText(primary)}</Button>
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)}>{primary.label}</Button>
+  {:else if primary?.short && onremix}
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} aria-label={`${primary.label} ${item.title}`} onclick={() => onremix(item)}>{@render shortText(primary, primary.short)}</Button>
   {:else if primary && onremix}
-    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} aria-label={primary.short ? `${primary.label} ${item.title}` : undefined} onclick={() => onremix(item)}>{@render primaryText(primary)}</Button>
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} onclick={() => onremix(item)}>{primary.label}</Button>
   {/if}
   {#if media && onopen}
     {@const playable = media.kind !== 'image'}

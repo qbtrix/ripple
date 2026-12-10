@@ -366,18 +366,18 @@ describe('remixHref — Remix as a link (the website)', () => {
 
   it.each([DiscoverTile, DiscoverRow])('a site card gets Claim as a link with only remixHref', (C) => {
     const { body } = render(C, { props: { item: site, remixHref } });
-    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/bright-smile"[^>]*>(<!--[^>]*-->)*Claim(<!--[^>]*-->)*<\/a>/);
+    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/bright-smile"[^>]*>(<!---->)?Claim(<!---->)?<\/a>/);
     expect(body).not.toMatch(/<button[^>]*>Claim/);
   });
 
   it.each([DiscoverTile, DiscoverRow])('a studio card gets Use this recipe as a link', (C) => {
     const { body } = render(C, { props: { item: video, remixHref: 'https://app.example.com/remix/vid-1' } });
-    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/vid-1"[^>]*>(<!--[^>]*-->)*Use this recipe(<!--[^>]*-->)*<\/a>/);
+    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/vid-1"[^>]*>(<!---->)?Use this recipe(<!---->)?<\/a>/);
   });
 
   it('remixHref wins over onremix for the primary', () => {
     const { body } = render(DiscoverTile, { props: { item: site, remixHref, onremix: () => {} } });
-    expect(body).toMatch(/<a [^>]*>(<!--[^>]*-->)*Claim(<!--[^>]*-->)*<\/a>/);
+    expect(body).toMatch(/<a [^>]*>(<!---->)?Claim(<!---->)?<\/a>/);
     expect(body).not.toMatch(/<button[^>]*>Claim/);
   });
 
