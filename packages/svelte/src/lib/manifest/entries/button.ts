@@ -1,4 +1,5 @@
 import type { WidgetManifestEntry } from '../index.js';
+import { ARIA_NODE_FIELD } from '../aria-field.js';
 
 export const buttonEntry: WidgetManifestEntry = {
   type: 'button',
@@ -22,6 +23,7 @@ export const buttonEntry: WidgetManifestEntry = {
   events: {
     on_click: { type: 'EventAction', required: false, description: 'Action fired on click.' },
   },
+  nodeFields: ARIA_NODE_FIELD,
   example: { type: 'button', props: { label: 'Save changes', variant: 'default', size: 'md', type: 'submit' } },
   pocket: {
     state: { saving: false, savedCount: 0 },

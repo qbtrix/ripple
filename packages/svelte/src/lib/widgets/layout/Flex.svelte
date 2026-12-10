@@ -21,12 +21,17 @@
 		/** Layout variant */
 		variant?: 'default' | 'divided' | 'compact';
 		onclick?: (e?: unknown) => void;
+		/** A name for the block: it becomes a role="group" (node-level `aria.label`). */
+		'aria-label'?: string;
+		/** Hide a decorative block from screen readers (node-level `aria.hidden`). */
+		'aria-hidden'?: boolean | 'true' | 'false';
 	}
 
 	let {
 		id, class: className, style, children,
 		direction = 'row', justify = 'start', align = 'stretch',
-		gap, wrap = false, variant = 'default', onclick
+		gap, wrap = false, variant = 'default', onclick,
+		'aria-label': ariaLabel, 'aria-hidden': ariaHidden
 	}: Props = $props();
 
 	const justifyMap: Record<string, string> = {
@@ -73,6 +78,11 @@
 	const interactive = $derived(
 		onclick ? { role: 'button', tabindex: 0, onclick, onkeydown: handleKey } : {}
 	);
+	// A named block is a group; a clickable one stays a button with that name.
+	const a11y = $derived({
+		...(ariaLabel && { 'aria-label': ariaLabel, ...(!onclick && { role: 'group' }) }),
+		...((ariaHidden === true || ariaHidden === 'true') && { 'aria-hidden': 'true' as const })
+	});
 </script>
 
 <div
@@ -80,6 +90,7 @@
 	class="rflex {variant !== 'default' ? `rflex--${variant}` : ''} {className ?? ''}"
 	style={combinedStyle}
 	{...interactive}
+	{...a11y}
 >
 	{@render children?.()}
 </div>

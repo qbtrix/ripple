@@ -35,6 +35,12 @@ export interface ResolvedNode {
 	props: Record<string, unknown>;
 	/** Resolved `class` string, when the node had one. */
 	class?: string;
+	/**
+	 * Node-level `aria`, every value already resolved (`{ label: 'Row 2',
+	 * invalid: true }`). A renderer writes each key as `aria-<key>`. Keys
+	 * whose value resolved to null or undefined are left out.
+	 */
+	aria?: Record<string, unknown>;
 	/** Named slot this node belongs to in its parent (`header`, `footer`, ...). */
 	slot?: string;
 	children: ResolvedNode[];

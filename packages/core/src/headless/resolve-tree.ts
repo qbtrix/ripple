@@ -22,6 +22,7 @@
  *   - `bind`            → path template is resolved against loop context,
  *                         `state.` prefix stripped, and paired with the
  *                         widget's bind contract.
+ *   - `aria`            → each value resolved; null/undefined dropped.
  *   - `on_*`            → collected as raw specs keyed by renderer-prop
  *                         name (`on_open_change` → `onopenchange`).
  *   - unknown widget    → reported, and KEPT by default so it stays visible.
@@ -201,6 +202,20 @@ function resolveNode(node: UINode, ctx: ResolveContext): ResolvedNode[] {
 	if (node.class) {
 		const value = resolveString(node.class, rctx);
 		resolved.class = typeof value === 'string' ? value : String(value ?? '');
+	}
+
+	if (node.aria) {
+		const aria: Record<string, unknown> = {};
+		for (const [key, raw] of Object.entries(node.aria)) {
+			let value: unknown;
+			try {
+				value = resolveValue(raw, rctx);
+			} catch (err) {
+				console.warn('[Ripple headless] Failed to resolve aria:', key, err);
+			}
+			if (value !== undefined && value !== null) aria[key] = value;
+		}
+		if (Object.keys(aria).length > 0) resolved.aria = aria;
 	}
 
 	// 5. Bind, resolved to a concrete path plus the widget's contract.

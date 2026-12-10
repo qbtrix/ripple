@@ -1,4 +1,5 @@
 import type { WidgetManifestEntry } from '../index.js';
+import { ARIA_NODE_FIELD } from '../aria-field.js';
 
 export const inputEntry: WidgetManifestEntry = {
   type: 'input',
@@ -21,6 +22,7 @@ export const inputEntry: WidgetManifestEntry = {
     on_input: { type: 'EventAction', required: false, description: 'Fired on every keystroke.' },
     on_change: { type: 'EventAction', required: false, description: 'Fired on blur.' },
   },
+  nodeFields: ARIA_NODE_FIELD,
   example: { type: 'input', props: { label: 'Email', type: 'email', placeholder: 'you@example.com', bind: '{state.email}', required: true } },
   pocket: {
     state: { email: '', sent: false },

@@ -60,6 +60,7 @@ interface UINode {
   class?: string;
   style?: Record<string, string>;
   motion?: Motion;                 // declarative animation
+  aria?: { label?: string; hidden?: boolean; invalid?: boolean }; // see below
   slot?: string;                   // which named slot of the parent to fill
 
   // events: one handler or an array that runs in order
@@ -122,6 +123,16 @@ Widgets can also take their own `on_*` events, such as `on_complete` on a timer.
 ```
 
 `each` reads `items` from state or from the data you pass in, not from an outer loop variable. A nested `each` over `{group.members}` renders nothing.
+
+### aria
+
+`aria` sets accessibility attributes on the widget's control. `label` names a control that has no visible label, such as an input in a table row. `hidden` hides a decorative block from screen readers. `invalid` marks a value as bad without an error line. Values may be expressions, so `"invalid": "{row.price == ''}"` works inside a loop. Other keys pass through as `aria-<key>`.
+
+`input`, `button`, `container` and `flex` carry it. A `container` or `flex` with `aria.label` becomes a named group (`role="group"`). Other widgets ignore it.
+
+```json
+{ "type": "input", "bind": "rows.{index}.name", "aria": { "label": "Item {index} name", "invalid": "{item.name == ''}" } }
+```
 
 ### slot
 

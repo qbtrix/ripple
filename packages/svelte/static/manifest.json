@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-07T00:56:55.000Z",
+  "generatedAt": "2026-12-10T04:23:59.583Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -1499,6 +1499,13 @@
           "type": "EventAction",
           "required": false,
           "description": "Action fired on click."
+        }
+      },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
         }
       },
       "example": {
@@ -3913,6 +3920,13 @@
       "category": "layout",
       "description": "Simple div wrapper for grouping children. Use for basic structural grouping without semantic meaning.",
       "props": {},
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
+        }
+      },
       "example": {
         "type": "container",
         "props": {},
@@ -5733,6 +5747,13 @@
           "description": "Allow children to wrap to next line."
         }
       },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
+        }
+      },
       "example": {
         "type": "flex",
         "props": {
@@ -6996,6 +7017,13 @@
           "type": "EventAction",
           "required": false,
           "description": "Fired on blur."
+        }
+      },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
         }
       },
       "example": {

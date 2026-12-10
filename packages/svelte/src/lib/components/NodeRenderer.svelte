@@ -30,6 +30,8 @@
     half-parsed node that throws usually renders once the rest arrives. After
     the stream ends, and for a plain spec, a throw shows ErrorState and is
     reported to the 'ui-render-error' context (Ripple's `onRenderError`).
+  - Node-level `aria` resolves to `aria-<key>` props after the widget's own
+    props; a widget that does not declare one drops it.
   - `data-ripple-node` / `data-ripple-type` are stamped last into widgetProps
     for the visual editor; they reach the DOM only where a widget forwards them.
 -->
@@ -333,6 +335,26 @@
 	 * Resolve class prop with expression evaluation.
 	 * We serialize state to force Svelte to track all nested changes.
 	 */
+	/**
+	 * Node-level `aria`, resolved and renamed to `aria-<key>` widget props.
+	 * Same rules as resolve-tree.ts: null/undefined values are left out.
+	 */
+	const resolvedAria = $derived.by(() => {
+		if (!node.aria) return undefined;
+		const ctx = getResolverContext();
+		const out: Record<string, unknown> = {};
+		for (const [key, raw] of Object.entries(node.aria)) {
+			let value: unknown;
+			try {
+				value = resolveValue(raw, ctx);
+			} catch (e) {
+				console.warn('Failed to resolve aria:', key, e);
+			}
+			if (value !== undefined && value !== null) out[`aria-${key}`] = value;
+		}
+		return out;
+	});
+
 	const resolvedClass = $derived.by(() => {
 		if (!node.class) return undefined;
 		if (hasExpressions(node.class)) {
@@ -536,6 +558,7 @@
 			id: node.id,
 			...(resolvedClass !== undefined && { class: resolvedClass }),
 			...resolvedProps,
+			...resolvedAria,
 			// Widgets join this record into a style attribute; drop any url()/
 			// image-set() target that fails safeUrl, after expressions resolve.
 			...((node.style !== undefined || resolvedProps.style !== undefined) && {

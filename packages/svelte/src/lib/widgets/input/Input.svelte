@@ -38,6 +38,10 @@
     onchange?: (value: string | number) => void;
     onfocus?: (e: FocusEvent) => void;
     onblur?: (e: FocusEvent) => void;
+    /** Names the control when there is no visible `label` (node-level `aria.label`). */
+    'aria-label'?: string;
+    /** Marks the value invalid without an error line (node-level `aria.invalid`). */
+    'aria-invalid'?: boolean | 'true' | 'false';
   }
 
   let {
@@ -62,6 +66,8 @@
     onchange,
     onfocus,
     onblur,
+    'aria-label': ariaLabel,
+    'aria-invalid': ariaInvalid,
   }: Props = $props();
 
   const uid = $props.id();
@@ -163,7 +169,8 @@
       {required}
       {autocomplete}
       value={value ?? ''}
-      aria-invalid={error ? 'true' : undefined}
+      aria-label={ariaLabel}
+      aria-invalid={error || ariaInvalid === true || ariaInvalid === 'true' ? 'true' : undefined}
       aria-describedby={(error || helper) ? msgId : undefined}
       class={field()}
       oninput={handleInput}
