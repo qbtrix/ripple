@@ -114,7 +114,7 @@ const DEFAULT_BIND_WIDGETS: ReadonlySet<string> = new Set([
   'input', 'textarea', 'select', 'combobox', 'autocomplete',
   'multi-select', 'multiselect', 'tag-input',
   'checkbox-group', 'checkbox-list',
-  'radio-group', 'radio', 'segmented', 'toggle-group',
+  'radio-group', 'radio', 'segmented', 'toggle-group', 'swatches',
   'slider', 'rating', 'stars',
   'number-input', 'numberinput', 'number',
   'otp-input', 'otp',

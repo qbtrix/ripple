@@ -3,7 +3,7 @@ import type { WidgetManifestEntry } from '../index.js';
 export const colorPickerEntry: WidgetManifestEntry = {
   type: 'color-picker',
   category: 'input',
-  description: 'Color picker with preset palette and free-form hex input.',
+  description: 'Color picker with preset palette and free-form hex input. For an inline row of named colours, use swatches.',
   props: {
     label: { type: 'string', required: false, description: 'Label text.' },
     bind: { type: 'string', required: false, description: 'Two-way state path for hex color.' },

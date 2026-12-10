@@ -11,7 +11,7 @@ import type { Component } from 'svelte';
 
 import { Container, Flex, Grid, Card, GlassCard, Tabs, Dashboard, DashboardSlot, Modal, Accordion, Sheet, Separator, PageHeader, Hero, Section, Sidebar, AppShell, Breadcrumb, Split, MasterDetail, Collapsible } from './layout/index.js';
 import { Text, Heading, Image, Badge, Progress, Avatar, Metric, Stat, SoulStatus, Skeleton, Markdown, RichTextDisplay, CodeBlock, EmptyState, ProsCons, ComparisonTable, Steps, Quote, Highlight, DefinitionList, ArticleMeta, Icon, Loading, Chip, Kbd, StatusDot, Trend, Copy, Code, ProgressRing, Mention, LinkPreview, Qr, Diff, LedClock, GlyphGrid, FillGrid, StreakBars, Illustration } from './display/index.js';
-import { Button, Input, Select, Checkbox, CheckboxGroup, Switch, Textarea, Slider, RadioGroup, Rating, FilterBar, Combobox, MultiSelect, DatePicker, TimePicker, FileUpload, Form, NumberInput, OtpInput, Segmented, ColorPicker, RichText, CodeEditor, Search, LocationPicker } from './input/index.js';
+import { Button, Input, Select, Checkbox, CheckboxGroup, Switch, Textarea, Slider, RadioGroup, Rating, FilterBar, Combobox, MultiSelect, DatePicker, TimePicker, FileUpload, Form, NumberInput, OtpInput, Segmented, Swatches, ColorPicker, RichText, CodeEditor, Search, LocationPicker } from './input/index.js';
 import { Table, Chart, VirtualList, Tree, Kanban, DataGrid, Sparkline, Gauge, Funnel, Heatmap, Sankey, Treemap, GanttChart, TreeTable, Calendar, Map as MapWidget, Seismograph } from './data/index.js';
 import { If, Each } from './control/index.js';
 import {
@@ -193,6 +193,7 @@ const defaultRegistry: WidgetMap = {
   otp: OtpInput,
   segmented: Segmented,
   'toggle-group': Segmented,
+  swatches: Swatches,
   collapsible: Collapsible,
   'color-picker': ColorPicker,
   color: ColorPicker,
@@ -538,7 +539,7 @@ export {
   ProsCons, ComparisonTable, Steps, Quote, Highlight, DefinitionList, ArticleMeta,
   Text, Heading, Image, Illustration, Badge, Progress, Avatar, Metric, Stat, SoulStatus, Skeleton, Markdown, RichTextDisplay, CodeBlock,
   Button, Input, Select, Checkbox, CheckboxGroup, Switch, Textarea, Slider, RadioGroup, Rating, FilterBar, Combobox, MultiSelect, DatePicker, TimePicker, FileUpload, Form,
-  NumberInput, OtpInput, Segmented, ColorPicker, RichText, CodeEditor, Search, LocationPicker,
+  NumberInput, OtpInput, Segmented, Swatches, ColorPicker, RichText, CodeEditor, Search, LocationPicker,
   Table, Chart, VirtualList, Tree, Kanban, DataGrid, Sparkline, Gauge, Funnel, Heatmap, Sankey, Treemap, GanttChart, TreeTable, Calendar, MapWidget,
   ProgressRing, Mention, LinkPreview, Qr, Diff, Terminal, If, Each,
   SourceCard, Citation, SourcesBar, DiscoverCard, FollowUp,
