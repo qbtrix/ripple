@@ -35,6 +35,7 @@ const EXPECTED = [
 	'LIVE_FRAME_TRUSTED_HOST_SUFFIX',
 	'LiveFrame',
 	'WhatsAppQrCard',
+	'agentConnectors',
 	'creatorInitials',
 	'discoverSections',
 	'formatDiscoverDate',
@@ -80,6 +81,7 @@ const COMPONENTS = [
 	'WhatsAppQrCard',
 ];
 const HELPERS = [
+	'agentConnectors',
 	'creatorInitials',
 	'discoverSections',
 	'formatDiscoverDate',

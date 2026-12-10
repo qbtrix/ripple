@@ -8,7 +8,7 @@
 import type { DiscoverItem, DiscoverMediaKind } from './types.js';
 
 export interface DiscoverPrimary {
-  label: 'Use' | 'Play' | 'Claim' | 'Use this recipe';
+  label: 'Use' | 'Play' | 'Claim' | 'Use this recipe' | 'Add to Paw OS';
   /** Opens in a new tab when set. */
   href: string | null;
   needsAccount: boolean;
@@ -55,19 +55,28 @@ export function mediaFor(item: DiscoverItem): { kind: DiscoverMediaKind; url: st
 export function primaryFor(item: DiscoverItem): DiscoverPrimary | null {
   if (isStudioKind(item.kind)) return { label: 'Use this recipe', href: null, needsAccount: true };
   if (item.kind === 'site') return { label: 'Claim', href: null, needsAccount: true };
+  if (item.kind === 'agent') return { label: 'Add to Paw OS', href: null, needsAccount: true };
   const href = httpUrl(item.liveUrl);
   if (!href) return null;
   return { label: item.kind === 'game' ? 'Play' : 'Use', href, needsAccount: false };
 }
 
 /** How the detail view shows an item: the studio player, the live page in a
- *  frame, or the picture. Unknown kinds and items with nothing to play get the art. */
-export type DiscoverRenderer = 'media' | 'frame' | 'art';
+ *  frame, an agent (its avatar and its block), or the picture. Unknown kinds
+ *  and items with nothing to play get the art. */
+export type DiscoverRenderer = 'media' | 'frame' | 'agent' | 'art';
 
 export function rendererFor(item: DiscoverItem): DiscoverRenderer {
   if (isStudioKind(item.kind)) return mediaFor(item) ? 'media' : 'art';
+  if (item.kind === 'agent') return 'agent';
   if (item.kind === 'site' || item.kind === 'game' || item.kind === 'tool') return httpUrl(item.liveUrl) ? 'frame' : 'art';
   return 'art';
+}
+
+/** Up to `max` connector names for a card, and how many more there are. */
+export function agentConnectors(item: DiscoverItem, max = 4): { names: string[]; more: number } {
+  const all = (item.agent?.needs ?? []).map((n) => n.trim()).filter(Boolean);
+  return { names: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 
 /** "0:12", "1:05:03": a video or motion loop's length; null when unknown or junk. */

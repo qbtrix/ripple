@@ -51,6 +51,27 @@ const video: DiscoverItem = {
   featured: false,
 };
 
+const agent: DiscoverItem = {
+  id: 'agent-1',
+  slug: 'inbox-helper',
+  kind: 'agent',
+  mediaKind: null,
+  title: 'Inbox helper',
+  desc: 'Keeps your inbox at zero.',
+  imageUrl: 'https://cdn.example.com/agent.png',
+  remixCount: 4,
+  featured: false,
+  agent: {
+    does: 'Reads new mail, files receipts and drafts replies for you to check.',
+    needs: ['Gmail', 'Google Drive'],
+    starters: ['What came in today?', 'File my receipts'],
+    sample: [
+      { role: 'user', text: 'What came in today?' },
+      { role: 'agent', text: 'Three emails. One <b>invoice</b> from Acme.' },
+    ],
+  },
+};
+
 const count = (body: string, re: RegExp) => (body.match(re) ?? []).length;
 
 describe('ItemDetail — renderers', () => {
@@ -299,5 +320,44 @@ describe('card ⋯ menu', () => {
   it('DiscoverTile passes its href through, so Copy link works on a card', () => {
     const { body } = render(DiscoverTile, { props: { item: tool, href: '/discover/invoice', oncopylink: () => {} } });
     expect(body).toContain('aria-label="More for Invoice maker"');
+  });
+});
+
+describe('ItemDetail — agent', () => {
+  it.each(['page', 'overlay'] as const)('draws what it does, its connectors, starters and the sample chat (%s)', (layout) => {
+    const { body } = render(ItemDetail, { props: { item: agent, layout, remixHref: '/app/add/inbox-helper' } });
+    expect(body).toContain('data-renderer="agent"');
+    expect(body).toContain('discover-agent-avatar');
+    expect(body).toContain('What it does');
+    expect(body).toContain('Reads new mail, files receipts and drafts replies for you to check.');
+    expect(body).toContain('What it connects to');
+    expect(body).toContain('Google Drive');
+    expect(body).toContain('Try asking');
+    expect(body).toContain('File my receipts');
+    expect(body).toContain('data-testid="discover-agent-sample"');
+    expect(count(body, /data-role="user"/g)).toBe(1);
+    expect(count(body, /data-role="agent"/g)).toBe(1);
+    // Agent text is text: markup in it is escaped, never parsed.
+    expect(body).toContain('One &lt;b>invoice&lt;/b> from Acme.');
+    expect(body).not.toContain('<b>invoice</b>');
+    expect(body).toMatch(/<a [^>]*href="\/app\/add\/inbox-helper"[^>]*>Add to Paw OS<\/a>/);
+    expect(body).not.toContain('Remix in Paw OS');
+  });
+
+  it('an agent with no agent block still renders its card', () => {
+    const { body } = render(ItemDetail, { props: { item: { ...agent, agent: null, imageUrl: null }, layout: 'page' } });
+    expect(body).toContain('data-renderer="agent"');
+    expect(body).toContain('Inbox helper');
+    expect(body).toContain('discover-agent-monogram');
+    expect(body).not.toContain('What it does');
+    expect(body).not.toContain('discover-agent-sample');
+  });
+
+  it('leaves out empty parts of the block', () => {
+    const { body } = render(ItemDetail, { props: { item: { ...agent, agent: { does: 'Sorts mail.', needs: [], starters: [], sample: [] } }, layout: 'overlay' } });
+    expect(body).toContain('Sorts mail.');
+    expect(body).not.toContain('What it connects to');
+    expect(body).not.toContain('Try asking');
+    expect(body).not.toContain('discover-agent-sample');
   });
 });

@@ -234,10 +234,35 @@ describe('motion, length, size and alt text', () => {
     expect(body).toContain('discover-motion-badge');
   });
 
-  it('an agent draws as a plain card', () => {
-    const { body } = render(DiscoverTile, { props: { item: { ...tool, kind: 'agent', liveUrl: null } } });
-    expect(body).toContain('<img');
-    expect(body).not.toContain('<video');
+  it('an agent tile shows its avatar, its line and up to four connectors', () => {
+    const agent: DiscoverItem = {
+      ...tool,
+      kind: 'agent',
+      liveUrl: null,
+      imageUrl: 'https://cdn.example.com/avatar.png',
+      agent: { does: 'Sorts the inbox.', starters: [], needs: ['Gmail', 'Slack', 'Notion', 'Drive', 'Calendar', 'Linear'], sample: [] },
+    };
+    const { body } = render(DiscoverTile, { props: { item: agent, remixHref: '/app/add/x' } });
+    expect(body).toContain('discover-agent-avatar');
+    expect(body).toContain('src="https://cdn.example.com/avatar.png"');
+    expect(body).toContain('Bill a client in a minute.');
+    expect(body).toContain('Gmail · Slack · Notion · Drive');
+    expect(body).toContain('+2');
+    expect(body).not.toContain('Calendar');
+    expect(body).toContain('Add to Paw OS');
+    expect(body).not.toContain('aria-label="Remix ');
+    const row = render(DiscoverRow, { props: { item: agent } }).body;
+    expect(row).toContain('Gmail · Slack · Notion · Drive');
+  });
+
+  it('an agent with no picture gets a neutral monogram; a bad avatar url never reaches src', () => {
+    const agent: DiscoverItem = { ...tool, kind: 'agent', liveUrl: null, imageUrl: null };
+    const blank = render(DiscoverTile, { props: { item: agent } }).body;
+    expect(blank).toContain('discover-agent-monogram');
+    expect(blank).not.toContain('<img');
+    const bad = render(DiscoverTile, { props: { item: { ...agent, imageUrl: 'javascript:alert(1)' } } }).body;
+    expect(bad).not.toContain('javascript:');
+    expect(bad).toContain('discover-agent-monogram');
   });
 });
 

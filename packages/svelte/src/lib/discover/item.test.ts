@@ -76,11 +76,11 @@ describe('motion and agent kinds', () => {
     expect(rendererFor(motion)).toBe('media');
   });
 
-  it('an agent is not studio work and falls back to the plain card', () => {
+  it('an agent is not studio work: Add to Paw OS through the remix path, its own renderer', () => {
     expect(isStudioKind('agent')).toBe(false);
-    expect(primaryFor(agent)).toBeNull();
-    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })?.label).toBe('Use');
-    expect(rendererFor(agent)).toBe('art');
-    expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('art');
+    expect(primaryFor(agent)).toEqual({ label: 'Add to Paw OS', href: null, needsAccount: true });
+    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })).toEqual({ label: 'Add to Paw OS', href: null, needsAccount: true });
+    expect(rendererFor(agent)).toBe('agent');
+    expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('agent');
   });
 });

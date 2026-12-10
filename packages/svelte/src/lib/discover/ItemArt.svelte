@@ -3,7 +3,8 @@
      clamped to 1:3 .. 3:1):
      the image when there is one, a tinted placeholder with the title's
      initial when there is not, a music cover for a song with no picture, and a
-     motion item's silent loop over its poster. Badges sit bottom-right: a
+     motion item's silent loop over its poster, and an agent's avatar in a
+     circle (or a neutral monogram). Badges sit bottom-right: a
      play badge on every video, a "Motion" badge on a motion loop, and the
      length ("0:12") on either when it is known. Props in, markup out: the
      <img> and the loop's <video> are in the server HTML. The loop carries
@@ -102,7 +103,29 @@
   {/if}
 {/snippet}
 
-{#if loopSrc}
+{#if kind === 'agent'}
+  <!-- An agent: its avatar in a circle, or a neutral monogram (no tint, it is a someone, not a picture). -->
+  <div class={cn(frameClass, 'grid place-items-center bg-muted', className)} style={ratio}>
+    {#if showImage}
+      <img
+        class="aspect-square h-3/5 rounded-full border border-border object-cover"
+        src={safeUrl(src, { kind: 'resource' })}
+        alt={label ?? `Avatar for ${title}`}
+        loading="lazy"
+        decoding="async"
+        data-testid="discover-agent-avatar"
+        onerror={() => (failedSrc = src)}
+      />
+    {:else}
+      <span
+        class="grid aspect-square h-3/5 place-items-center rounded-full border border-border bg-background text-3xl font-semibold text-muted-foreground select-none"
+        role="img"
+        aria-label={`Avatar for ${title}`}
+        data-testid="discover-agent-monogram">{initial}</span
+      >
+    {/if}
+  </div>
+{:else if loopSrc}
   <div class={cn(frameClass, 'relative', className)} style={ratio}>
     <!-- A silent loop: no speech, so no caption track. -->
     <!-- svelte-ignore a11y_media_has_caption -->
