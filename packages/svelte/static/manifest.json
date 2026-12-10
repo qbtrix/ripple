@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-10T04:24:43.897Z",
+  "generatedAt": "2026-12-10T04:26:09.310Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -1484,9 +1484,9 @@
           "description": "HTML button type."
         },
         "icon": {
-          "type": "\"work\" | \"school\" | \"creative\" | \"gaming\" | \"everyday\" | \"travel\" | \"light\" | \"home\" | \"budget\" | \"mid\" | \"premium\" | \"power\" | \"food\" | \"veg\" | \"meat\" | \"fish\" | \"sweet\" | \"coffee\" | \"drinks\" | \"culture\" | \"outdoors\" | \"relax\" | \"shopping\" | \"morning\" | \"afternoon\" | \"evening\" | \"night\" | \"solo\" | \"couple\" | \"family\" | \"group\" | \"days\" | \"quick\"",
+          "type": "\"work\" | \"school\" | \"creative\" | \"gaming\" | \"everyday\" | \"travel\" | \"light\" | \"home\" | \"budget\" | \"mid\" | \"premium\" | \"power\" | \"food\" | \"veg\" | \"meat\" | \"fish\" | \"sweet\" | \"coffee\" | \"drinks\" | \"culture\" | \"outdoors\" | \"relax\" | \"shopping\" | \"morning\" | \"afternoon\" | \"evening\" | \"night\" | \"solo\" | \"couple\" | \"family\" | \"group\" | \"days\" | \"quick\" | string",
           "required": false,
-          "description": "Flow choice cards only: the tile icon. Any other name is ignored; without one the icon is guessed from the label, else none."
+          "description": "A lucide icon slug drawn before the label, e.g. plus or trash-2. An icon-only button needs aria.label. In a flow choice card, one of the listed names is the tile icon; without one it is guessed from the label."
         },
         "description": {
           "type": "string",
