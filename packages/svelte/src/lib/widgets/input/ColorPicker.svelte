@@ -486,7 +486,7 @@
                 {@render noneSlash('absolute inset-0 size-full')}
               </button>
             {/if}
-            {#each palette as s (s.name)}
+            {#each palette as s (s.value ?? s.name)}
               {@const on = s.value !== undefined ? s.value === value : !isNone && normalizeHex(s.color) === hex}
               <button
                 type="button"
