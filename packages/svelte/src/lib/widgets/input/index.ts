@@ -18,6 +18,7 @@ export { default as Form } from './Form.svelte';
 export { default as NumberInput } from './NumberInput.svelte';
 export { default as OtpInput } from './OtpInput.svelte';
 export { default as Segmented } from './Segmented.svelte';
+export { default as Swatches } from './Swatches.svelte';
 export { default as ColorPicker } from './ColorPicker.svelte';
 export { default as RichText } from './RichText.svelte';
 export { default as CodeEditor } from './CodeEditor.svelte';

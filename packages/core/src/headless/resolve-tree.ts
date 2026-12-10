@@ -15,13 +15,15 @@
  *   - `show` false      → node and its subtree are omitted entirely.
  *   - `if`              → collapses to `children` or `else_children`;
  *                         the `if` node itself never appears in output.
- *   - `each`            → resolves `items` (data bag first, then state,
- *                         exactly as NodeRenderer does), then emits one
+ *   - `each`            → resolves `items` (an outer loop variable, then
+ *                         the data bag, then state, exactly as NodeRenderer
+ *                         does), then emits one
  *                         copy of the children per item with `item_as` /
  *                         `index_as` layered into loop context.
  *   - `bind`            → path template is resolved against loop context,
  *                         `state.` prefix stripped, and paired with the
  *                         widget's bind contract.
+ *   - `aria`            → each value resolved; null/undefined dropped.
  *   - `on_*`            → collected as raw specs keyed by renderer-prop
  *                         name (`on_open_change` → `onopenchange`).
  *   - unknown widget    → reported, and KEPT by default so it stays visible.
@@ -82,25 +84,22 @@ function readPath(state: Record<string, unknown>, path: string): unknown {
 }
 
 /**
- * Resolve the `items` of an `each` node. Data bag first, then state —
- * the same precedence NodeRenderer uses.
- *
- * KNOWN ENGINE LIMIT (shared with the Svelte renderer, not introduced
- * here): `items` is read from the data bag or from state ONLY, never
- * from loop context. So a nested `each` over an outer item's array
- * (`items: '{group.members}'`) resolves to nothing in BOTH runtimes.
- * Pinned by a test so the behaviour is documented rather than
- * rediscovered; fixing it is a spec-engine change that must land in
- * NodeRenderer and here together, or the two runtimes diverge.
+ * Resolve the `items` of an `each` node, with NodeRenderer's precedence:
+ * a path whose first segment is a loop variable in scope reads from that
+ * variable (`{group.members}`, a nested each), then `data.` and a truthy
+ * data-bag key, then state.
  */
 function resolveEachItems(node: UINode, ctx: ResolveContext): unknown[] {
 	const raw = (node as { items?: string }).items;
 	if (!raw) return [];
 	const path = stripPath(raw);
 	const data = ctx.data;
+	const head = path.split('.')[0];
 
 	let items: unknown;
-	if (path.startsWith('data.') && data) {
+	if (ctx.loop && head !== 'state' && head !== 'data' && Object.hasOwn(ctx.loop, head)) {
+		items = readPath(ctx.loop, path);
+	} else if (path.startsWith('data.') && data) {
 		items = data[path.replace(/^data\./, '')];
 	} else if (data && data[path]) {
 		// Truthiness, not `!== undefined`, to match NodeRenderer exactly: a
@@ -195,12 +194,28 @@ function resolveNode(node: UINode, ctx: ResolveContext): ResolvedNode[] {
 		source: node
 	};
 
-	if (node.id) resolved.id = node.id;
+	// An id with a placeholder (`row-{index}`) resolves, so ids inside `each`
+	// stay unique; `source.id` keeps the template.
+	if (node.id) resolved.id = node.id.includes('{') ? String(resolveString(node.id, rctx) ?? '') : node.id;
 	if (node.slot) resolved.slot = node.slot;
 
 	if (node.class) {
 		const value = resolveString(node.class, rctx);
 		resolved.class = typeof value === 'string' ? value : String(value ?? '');
+	}
+
+	if (node.aria) {
+		const aria: Record<string, unknown> = {};
+		for (const [key, raw] of Object.entries(node.aria)) {
+			let value: unknown;
+			try {
+				value = resolveValue(raw, rctx);
+			} catch (err) {
+				console.warn('[Ripple headless] Failed to resolve aria:', key, err);
+			}
+			if (value !== undefined && value !== null) aria[key] = value;
+		}
+		if (Object.keys(aria).length > 0) resolved.aria = aria;
 	}
 
 	// 5. Bind, resolved to a concrete path plus the widget's contract.

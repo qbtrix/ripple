@@ -109,13 +109,14 @@ export const PushHandler = z.object({
 
 /**
  * `remove` — remove an item from an array target. With `value`, removes by
- * equality match (first occurrence). With `index`, removes by position.
+ * equality match (first occurrence). With `index`, removes by position; the
+ * index may be an expression such as `"{index}"` inside `each`.
  */
 export const RemoveHandler = z.object({
 	action: z.literal('remove'),
 	target: z.string(),
 	value: z.any().optional(),
-	index: z.number().optional()
+	index: z.union([z.number(), z.string()]).optional()
 });
 
 /** `open` — set the target state path to true (opens modals and dialogs). */

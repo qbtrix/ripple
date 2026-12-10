@@ -23,6 +23,10 @@
   a quiet resting underline that firms up on hover/focus, and no fixed height
   so wrapped rows keep the chip rhythm; an ::after pad keeps the hit target.
 
+  `icon` is a lucide slug drawn where `leading` goes (a leading snippet or the
+  loading spinner wins). Flow choice cards read `icon` themselves, off the
+  node, and never reach this component.
+
   A button with no label, aria-label, children, icon or spinner renders
   nothing, so an empty spec node never leaves a nameless control in the tab
   order.
@@ -33,6 +37,7 @@
   import { Loader2 } from '@lucide/svelte';
   import { cn } from '$lib/utils.js';
   import { asText } from '$lib/widgets/text-coerce';
+  import { resolveIcon } from '$lib/widgets/display/Icon.svelte';
   import { FF_SPRING_TOKENS, resolvePreset, springToCssTiming } from '@ripple-ui/core';
   import type { ResolvedPhysics } from '@ripple-ui/core';
 
@@ -62,6 +67,8 @@
     name?: string;
     value?: string;
     'aria-label'?: string;
+    /** Lucide icon slug drawn before the label ("plus"). An unknown name draws nothing. */
+    icon?: string;
     onclick?: (e?: MouseEvent) => void;
   }
 
@@ -84,6 +91,7 @@
     name,
     value,
     'aria-label': ariaLabel,
+    icon,
     onclick,
   }: Props = $props();
 
@@ -175,7 +183,10 @@
 
   const labelText = $derived(asText(label).trim());
   // Nothing to show or name: render no element at all.
-  const isEmpty = $derived(!children && !labelText && !ariaLabel && !leading && !trailing && !loading);
+  const IconComponent = $derived(resolveIcon(icon));
+  const isEmpty = $derived(
+    !children && !labelText && !ariaLabel && !leading && !trailing && !loading && !IconComponent
+  );
   const isDisabled = $derived(disabled || loading);
   const state = $derived(loading ? 'loading' : disabled ? 'disabled' : 'idle');
   // Ghost "lit" look: explicitly pressed/selected. link never lights up.
@@ -227,6 +238,8 @@
     </span>
   {:else if leading}
     <span data-slot="button-leading" class="inline-flex shrink-0">{@render leading()}</span>
+  {:else if IconComponent}
+    <span data-slot="button-icon" class="inline-flex shrink-0" aria-hidden="true"><IconComponent size={iconSize} /></span>
   {/if}
 
   {#if children}

@@ -66,6 +66,17 @@ export function isCompatibleUISpecVersion(version: string): boolean {
  */
 export const isCompatibleSpecVersion = isCompatibleUISpecVersion;
 
+const AriaValue = z.union([z.string(), z.boolean(), z.number()]);
+
+/** Node-level `aria`: the three named keys, plus any other `aria-*` key. */
+export const AriaFields = z
+	.object({
+		label: z.string().optional(),
+		hidden: z.union([z.boolean(), z.string()]).optional(),
+		invalid: z.union([z.boolean(), z.string()]).optional()
+	})
+	.catchall(AriaValue);
+
 /**
  * Base UI Node schema (before adding recursive children).
  * Represents a single widget in the UI tree.
@@ -94,6 +105,15 @@ const UINodeBase = z.object({
 
 	/** Declarative animation — node-level, sibling to class/style. See schema/motion.ts. */
 	motion: Motion.optional(),
+
+	/**
+	 * Accessibility attributes, rendered as `aria-*` on the widget's control:
+	 * `label` names a control that has no visible label, `hidden` hides a
+	 * decorative block from screen readers, `invalid` marks a bad value without
+	 * an error line. Values may be expressions (`"{row.bad}"`). Other keys pass
+	 * through as `aria-<key>`; a renderer drops the ones a widget cannot carry.
+	 */
+	aria: AriaFields.optional(),
 
 	/** Named snippet slot to route this child into on its parent widget
 	 *  (e.g., 'header' or 'footer' on a Card). Ignored for parents without that slot. */

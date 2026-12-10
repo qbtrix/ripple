@@ -1,5 +1,6 @@
 // ripple/src/lib/manifest/entries/flex.ts
 import type { WidgetManifestEntry } from '../index.js';
+import { ARIA_NODE_FIELD } from '../aria-field.js';
 
 export const flexEntry: WidgetManifestEntry = {
   type: 'flex',
@@ -12,6 +13,7 @@ export const flexEntry: WidgetManifestEntry = {
     justify: { type: '"start" | "center" | "end" | "between" | "around"', required: false, description: 'Main-axis distribution.' },
     wrap: { type: 'boolean', required: false, description: 'Allow children to wrap to next line.' },
   },
+  nodeFields: ARIA_NODE_FIELD,
   example: {
     type: 'flex',
     props: { direction: 'row', gap: 4, justify: 'between' },

@@ -1,4 +1,5 @@
 import type { WidgetManifestEntry } from '../index.js';
+import { ARIA_NODE_FIELD } from '../aria-field.js';
 
 export const inputEntry: WidgetManifestEntry = {
   type: 'input',
@@ -14,6 +15,9 @@ export const inputEntry: WidgetManifestEntry = {
     disabled: { type: 'boolean', required: false, description: 'Disable input.' },
     readOnly: { type: 'boolean', required: false, description: 'Read-only.' },
     required: { type: 'boolean', required: false, description: 'Mark as required.' },
+    inputmode: { type: '"text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url"', required: false, description: 'Phone keyboard to show, e.g. "decimal" for a price. No type validation.' },
+    autocapitalize: { type: '"off" | "sentences" | "words" | "characters"', required: false, description: 'Auto-capitals on phones. "off" for addresses and codes.' },
+    spellcheck: { type: 'boolean', required: false, description: 'Browser spellcheck. false for addresses and codes.' },
     error: { type: 'string', required: false, description: 'Error message below input.' },
     helper: { type: 'string', required: false, description: 'Helper text below input.' },
   },
@@ -21,6 +25,7 @@ export const inputEntry: WidgetManifestEntry = {
     on_input: { type: 'EventAction', required: false, description: 'Fired on every keystroke.' },
     on_change: { type: 'EventAction', required: false, description: 'Fired on blur.' },
   },
+  nodeFields: ARIA_NODE_FIELD,
   example: { type: 'input', props: { label: 'Email', type: 'email', placeholder: 'you@example.com', bind: '{state.email}', required: true } },
   pocket: {
     state: { email: '', sent: false },

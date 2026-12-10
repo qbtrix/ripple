@@ -77,7 +77,7 @@ The **normalizer** (`src/lib/core/normalizer.ts`) converts UISpec → UniversalS
 
 `Ripple.svelte` → initializes state/events/context → `NodeRenderer.svelte` recursively renders the widget tree. NodeRenderer evaluates `show` conditions, resolves props via expressions, binds events, manages loop context (`item_as`, `index_as`), and renders children.
 
-`packages/core/src/headless/resolve-tree.ts` is the same walk WITHOUT the rendering half — same rules, plain output. When you change one, change the other, or the runtimes diverge. Two behaviours are deliberately pinned by tests as shared with NodeRenderer: `each` items resolve from the data bag or state but never from loop context, and the data bag is consulted on a truthiness check.
+`packages/core/src/headless/resolve-tree.ts` is the same walk WITHOUT the rendering half — same rules, plain output. When you change one, change the other, or the runtimes diverge. Two behaviours are deliberately pinned by tests as shared with NodeRenderer: `each` items resolve from an outer loop variable when the path starts with one (`{section.items}`, a nested each), else from the data bag, else state; and the data bag is consulted on a truthiness check.
 
 ### Three injection points across the package boundary
 

@@ -210,6 +210,7 @@ import { savedViewsEntry } from './entries/saved-views.js';
 import { searchEntry } from './entries/search.js';
 import { sectionEntry } from './entries/section.js';
 import { segmentedEntry } from './entries/segmented.js';
+import { swatchesEntry } from './entries/swatches.js';
 import { seismographEntry } from './entries/seismograph.js';
 import { selectEntry } from './entries/select.js';
 import { separatorEntry } from './entries/separator.js';
@@ -532,6 +533,7 @@ export const manifestEntries: WidgetManifestEntry[] = [
   searchEntry,
   sectionEntry,
   segmentedEntry,
+  swatchesEntry,
   selectEntry,
   separatorEntry,
   settingsListEntry,

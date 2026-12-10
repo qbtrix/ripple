@@ -285,9 +285,17 @@ export class BaseDispatcher {
 			return;
 		}
 
-		if (typeof handler.index === 'number') {
-			const next = current.filter((_, i) => i !== handler.index);
-			this.stateManager.set(target, next);
+		if (handler.index !== undefined) {
+			// `index` may be an expression (`"{index}"` inside each). Anything that
+			// is not a whole number >= 0 removes nothing: falling back to the value
+			// match would delete the wrong row when two rows are equal.
+			let i = resolveValue(handler.index, context);
+			if (typeof i === 'string' && i.trim() !== '') i = Number(i);
+			if (typeof i !== 'number' || !Number.isInteger(i) || i < 0) {
+				console.warn(`EventDispatcher: remove index ${JSON.stringify(handler.index)} is not a whole number — no-op.`);
+				return;
+			}
+			this.stateManager.set(target, current.filter((_, j) => j !== i));
 			return;
 		}
 

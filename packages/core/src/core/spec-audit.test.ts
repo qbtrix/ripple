@@ -142,6 +142,18 @@ describe('specAudit', () => {
 		]);
 	});
 
+	it('a nested each over an outer loop variable is not reported as missing from state', () => {
+		const inner = { type: 'each', items: '{section.items}', children: [{ type: 'text', props: { text: '{item}' } }] };
+		const spec = (outer: Record<string, unknown>) => ({
+			ui: { type: 'each', items: '{state.sections}', ...outer, children: [inner] },
+			state: { sections: [{ items: ['a'] }] }
+		});
+		const codes = (s: unknown) => items(s).map((i) => i.code);
+		expect(codes(spec({ item_as: 'section' }))).not.toContain('eachNotArray');
+		// Out of scope (the outer loop names its item differently): still reported.
+		expect(codes(spec({}))).toContain('eachNotArray');
+	});
+
 	it('reads today in the caller time zone, with one day of slack', () => {
 		const spec = (date: string) => ({ ui: { type: 'text', props: { text: date } }, state: {} });
 		const now = { iso: '2026-10-13T20:00:00Z', tz: 'Asia/Kolkata' }; // already the 14th there

@@ -80,6 +80,7 @@ interface ResolvedNode {
   id?: string;
   props: Record<string, unknown>;
   class?: string;
+  aria?: Record<string, unknown>;                 // node-level aria, resolved; write as aria-<key>
   slot?: string;
   children: ResolvedNode[];
   bind?: { path: string; value: unknown; prop: string; event: string };
@@ -90,7 +91,7 @@ interface ResolvedNode {
 
 Two things always hold, and tests check them:
 
-1. **No expressions are left.** Every `{state.x}` in props, `class` and bind paths is evaluated.
+1. **No expressions are left.** Every `{state.x}` in props, `class`, `aria` and bind paths is evaluated.
 2. **No control-flow nodes.** `if` and `each` are replaced by the children they selected or produced.
 
 `bind` is ready to wire: `path` is the concrete state path (loop variables filled in), `value` is what's there now, and `prop` and `event` say which prop takes the value and which event writes it back.
@@ -217,4 +218,4 @@ const rt = new RippleHeadless({ spec, store });
 
 ## Known limit
 
-`each` reads `items` from state or from `data`, never from an outer loop variable, so a nested `each` over `{group.members}` resolves to nothing. The Svelte renderer behaves the same way.
+`each` reads `items` from an outer loop variable when the path starts with one, so a nested `each` over `{group.members}` loops that group's members. Otherwise it reads `data`, then state. The Svelte renderer follows the same order.

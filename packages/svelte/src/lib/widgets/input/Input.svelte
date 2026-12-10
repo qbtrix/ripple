@@ -30,6 +30,12 @@
     required?: boolean;
     name?: string;
     autocomplete?: HTMLInputElement['autocomplete'];
+    /** Which on-screen keyboard to show ("decimal" for a price), without type="number" validation. */
+    inputmode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
+    /** Auto-capitals on phones; "off" for addresses, codes and handles. */
+    autocapitalize?: 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
+    /** Browser spellcheck; false for addresses, codes and handles. */
+    spellcheck?: boolean;
     error?: string;
     helper?: string;
     prefix?: Snippet;
@@ -38,6 +44,10 @@
     onchange?: (value: string | number) => void;
     onfocus?: (e: FocusEvent) => void;
     onblur?: (e: FocusEvent) => void;
+    /** Names the control when there is no visible `label` (node-level `aria.label`). */
+    'aria-label'?: string;
+    /** Marks the value invalid without an error line (node-level `aria.invalid`). */
+    'aria-invalid'?: boolean | 'true' | 'false';
   }
 
   let {
@@ -54,6 +64,9 @@
     required = false,
     name,
     autocomplete,
+    inputmode,
+    autocapitalize,
+    spellcheck,
     error,
     helper,
     prefix,
@@ -62,6 +75,8 @@
     onchange,
     onfocus,
     onblur,
+    'aria-label': ariaLabel,
+    'aria-invalid': ariaInvalid,
   }: Props = $props();
 
   const uid = $props.id();
@@ -162,8 +177,12 @@
       readonly={readOnly}
       {required}
       {autocomplete}
+      {inputmode}
+      {autocapitalize}
+      spellcheck={spellcheck === undefined ? undefined : spellcheck ? 'true' : 'false'}
       value={value ?? ''}
-      aria-invalid={error ? 'true' : undefined}
+      aria-label={ariaLabel}
+      aria-invalid={error || ariaInvalid === true || ariaInvalid === 'true' ? 'true' : undefined}
       aria-describedby={(error || helper) ? msgId : undefined}
       class={field()}
       oninput={handleInput}

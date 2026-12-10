@@ -30,6 +30,10 @@
     half-parsed node that throws usually renders once the rest arrives. After
     the stream ends, and for a plain spec, a throw shows ErrorState and is
     reported to the 'ui-render-error' context (Ripple's `onRenderError`).
+  - An `id` with a `{...}` placeholder resolves for the widget's `id` prop;
+    keys and `data-ripple-node` keep the template.
+  - Node-level `aria` resolves to `aria-<key>` props after the widget's own
+    props; a widget that does not declare one drops it.
   - `data-ripple-node` / `data-ripple-type` are stamped last into widgetProps
     for the visual editor; they reach the DOM only where a widget forwards them.
 -->
@@ -333,6 +337,33 @@
 	 * Resolve class prop with expression evaluation.
 	 * We serialize state to force Svelte to track all nested changes.
 	 */
+	/**
+	 * Node-level `aria`, resolved and renamed to `aria-<key>` widget props.
+	 * Same rules as resolve-tree.ts: null/undefined values are left out.
+	 */
+	const resolvedAria = $derived.by(() => {
+		if (!node.aria) return undefined;
+		const ctx = getResolverContext();
+		const out: Record<string, unknown> = {};
+		for (const [key, raw] of Object.entries(node.aria)) {
+			let value: unknown;
+			try {
+				value = resolveValue(raw, ctx);
+			} catch (e) {
+				console.warn('Failed to resolve aria:', key, e);
+			}
+			if (value !== undefined && value !== null) out[`aria-${key}`] = value;
+		}
+		return out;
+	});
+
+	// An id with a placeholder (`row-{index}`) resolves for the widget, so ids
+	// inside `each` stay unique. Keys and `data-ripple-node` keep the template:
+	// they name the spec node, not the row.
+	const resolvedId = $derived(
+		node.id?.includes('{') ? String(resolveString(node.id, getResolverContext()) ?? '') : node.id
+	);
+
 	const resolvedClass = $derived.by(() => {
 		if (!node.class) return undefined;
 		if (hasExpressions(node.class)) {
@@ -369,10 +400,18 @@
 
 		// Resolve the items path
 		const path = node.items.replace(/^\{|\}$/g, '').trim();
+		const head = path.split('.')[0];
 		let items: unknown;
 
-		// Check data store first
-		if (path.startsWith('data.') && dataStore) {
+		// An outer loop variable first (`{section.items}`, a nested each), then
+		// the data store, then state. Same order as resolve-tree.ts.
+		if (loopContext && head !== 'state' && head !== 'data' && Object.hasOwn(loopContext, head)) {
+			let cur: unknown = loopContext;
+			for (const part of path.split('.')) {
+				cur = cur !== null && typeof cur === 'object' ? (cur as Record<string, unknown>)[part] : undefined;
+			}
+			items = cur;
+		} else if (path.startsWith('data.') && dataStore) {
 			const dataPath = path.replace(/^data\./, '');
 			items = dataStore[dataPath];
 		} else if (dataStore && dataStore[path]) {
@@ -533,9 +572,10 @@
 		{@const actionsKids = childBuckets.actions ?? []}
 		{@const actionsKeys = kidKeys(actionsKids)}
 		{@const widgetProps = {
-			id: node.id,
+			id: resolvedId,
 			...(resolvedClass !== undefined && { class: resolvedClass }),
 			...resolvedProps,
+			...resolvedAria,
 			// Widgets join this record into a style attribute; drop any url()/
 			// image-set() target that fails safeUrl, after expressions resolve.
 			...((node.style !== undefined || resolvedProps.style !== undefined) && {

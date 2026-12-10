@@ -1,4 +1,5 @@
 import type { WidgetManifestEntry } from '../index.js';
+import { ARIA_NODE_FIELD } from '../aria-field.js';
 
 export const buttonEntry: WidgetManifestEntry = {
   type: 'button',
@@ -13,15 +14,16 @@ export const buttonEntry: WidgetManifestEntry = {
     loading: { type: 'boolean', required: false, description: 'Show spinner and disable.' },
     type: { type: '"button" | "submit" | "reset"', required: false, description: 'HTML button type.' },
     icon: {
-      type: '"work" | "school" | "creative" | "gaming" | "everyday" | "travel" | "light" | "home" | "budget" | "mid" | "premium" | "power" | "food" | "veg" | "meat" | "fish" | "sweet" | "coffee" | "drinks" | "culture" | "outdoors" | "relax" | "shopping" | "morning" | "afternoon" | "evening" | "night" | "solo" | "couple" | "family" | "group" | "days" | "quick"',
+      type: '"work" | "school" | "creative" | "gaming" | "everyday" | "travel" | "light" | "home" | "budget" | "mid" | "premium" | "power" | "food" | "veg" | "meat" | "fish" | "sweet" | "coffee" | "drinks" | "culture" | "outdoors" | "relax" | "shopping" | "morning" | "afternoon" | "evening" | "night" | "solo" | "couple" | "family" | "group" | "days" | "quick" | string',
       required: false,
-      description: 'Flow choice cards only: the tile icon. Any other name is ignored; without one the icon is guessed from the label, else none.',
+      description: 'A lucide icon slug drawn before the label, e.g. plus or trash-2. An icon-only button needs aria.label. In a flow choice card, one of the listed names is the tile icon; without one it is guessed from the label.',
     },
     description: { type: 'string', required: false, description: 'Flow choice cards only: a one-line hint under the label.' },
   },
   events: {
     on_click: { type: 'EventAction', required: false, description: 'Action fired on click.' },
   },
+  nodeFields: ARIA_NODE_FIELD,
   example: { type: 'button', props: { label: 'Save changes', variant: 'default', size: 'md', type: 'submit' } },
   pocket: {
     state: { saving: false, savedCount: 0 },

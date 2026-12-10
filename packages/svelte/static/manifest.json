@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-07T00:56:55.000Z",
+  "generatedAt": "2026-12-10T04:48:17.835Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -87,12 +87,12 @@
         "action": "\"remove\"",
         "target": "string — state path to an array.",
         "value?": "any — first matching item is removed.",
-        "index?": "number — remove by position instead."
+        "index?": "number | string — remove by position instead. Inside each, use \"{index}\": it removes that row even when two rows are equal. Not a whole number: nothing is removed."
       },
       "example": {
         "action": "remove",
         "target": "todos",
-        "index": 0
+        "index": "{index}"
       }
     },
     "open": {
@@ -1484,9 +1484,9 @@
           "description": "HTML button type."
         },
         "icon": {
-          "type": "\"work\" | \"school\" | \"creative\" | \"gaming\" | \"everyday\" | \"travel\" | \"light\" | \"home\" | \"budget\" | \"mid\" | \"premium\" | \"power\" | \"food\" | \"veg\" | \"meat\" | \"fish\" | \"sweet\" | \"coffee\" | \"drinks\" | \"culture\" | \"outdoors\" | \"relax\" | \"shopping\" | \"morning\" | \"afternoon\" | \"evening\" | \"night\" | \"solo\" | \"couple\" | \"family\" | \"group\" | \"days\" | \"quick\"",
+          "type": "\"work\" | \"school\" | \"creative\" | \"gaming\" | \"everyday\" | \"travel\" | \"light\" | \"home\" | \"budget\" | \"mid\" | \"premium\" | \"power\" | \"food\" | \"veg\" | \"meat\" | \"fish\" | \"sweet\" | \"coffee\" | \"drinks\" | \"culture\" | \"outdoors\" | \"relax\" | \"shopping\" | \"morning\" | \"afternoon\" | \"evening\" | \"night\" | \"solo\" | \"couple\" | \"family\" | \"group\" | \"days\" | \"quick\" | string",
           "required": false,
-          "description": "Flow choice cards only: the tile icon. Any other name is ignored; without one the icon is guessed from the label, else none."
+          "description": "A lucide icon slug drawn before the label, e.g. plus or trash-2. An icon-only button needs aria.label. In a flow choice card, one of the listed names is the tile icon; without one it is guessed from the label."
         },
         "description": {
           "type": "string",
@@ -1499,6 +1499,13 @@
           "type": "EventAction",
           "required": false,
           "description": "Action fired on click."
+        }
+      },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
         }
       },
       "example": {
@@ -2531,7 +2538,7 @@
     {
       "type": "color-picker",
       "category": "input",
-      "description": "Color picker with preset palette and free-form hex input.",
+      "description": "Color picker with preset palette and free-form hex input. For an inline row of named colours, use swatches.",
       "props": {
         "label": {
           "type": "string",
@@ -2549,9 +2556,9 @@
           "description": "Hex color string."
         },
         "presets": {
-          "type": "string[]",
+          "type": "string[] | { value: string; label: string; color: string }[]",
           "required": false,
-          "description": "Preset hex colors."
+          "description": "Palette: hex colors, or labelled presets. A labelled tile is named by its label, a pick writes its value (e.g. \"teal\") to bind, and the one matching value shows pressed."
         },
         "showInput": {
           "type": "boolean",
@@ -3913,6 +3920,13 @@
       "category": "layout",
       "description": "Simple div wrapper for grouping children. Use for basic structural grouping without semantic meaning.",
       "props": {},
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
+        }
+      },
       "example": {
         "type": "container",
         "props": {},
@@ -4703,7 +4717,7 @@
         "items": {
           "type": "string",
           "required": true,
-          "description": "State path or expression resolving to an array, e.g. \"{state.users}\"."
+          "description": "State path to an array, e.g. \"{state.users}\". Inside another each, it may start with the outer item name to loop that item's array, e.g. \"{section.items}\"."
         },
         "item_as": {
           "type": "string",
@@ -5731,6 +5745,13 @@
           "type": "boolean",
           "required": false,
           "description": "Allow children to wrap to next line."
+        }
+      },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
         }
       },
       "example": {
@@ -6975,6 +6996,21 @@
           "required": false,
           "description": "Mark as required."
         },
+        "inputmode": {
+          "type": "\"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
+          "required": false,
+          "description": "Phone keyboard to show, e.g. \"decimal\" for a price. No type validation."
+        },
+        "autocapitalize": {
+          "type": "\"off\" | \"sentences\" | \"words\" | \"characters\"",
+          "required": false,
+          "description": "Auto-capitals on phones. \"off\" for addresses and codes."
+        },
+        "spellcheck": {
+          "type": "boolean",
+          "required": false,
+          "description": "Browser spellcheck. false for addresses and codes."
+        },
         "error": {
           "type": "string",
           "required": false,
@@ -6996,6 +7032,13 @@
           "type": "EventAction",
           "required": false,
           "description": "Fired on blur."
+        }
+      },
+      "nodeFields": {
+        "aria": {
+          "type": "{ label?: string; hidden?: boolean; invalid?: boolean }",
+          "required": false,
+          "description": "Node-level, sibling to props. label names a control with no visible label, hidden hides a decorative block from screen readers, invalid marks a bad value without an error line. Values may be expressions."
         }
       },
       "example": {
@@ -15344,6 +15387,118 @@
               "type": "text",
               "props": {
                 "text": "Showing as: {state.view}"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "swatches",
+      "category": "input",
+      "description": "Inline row of labelled colour swatches; pick one named colour. bind holds the option value (e.g. \"teal\"), not its hex. Use color-picker for a free colour.",
+      "props": {
+        "label": {
+          "type": "string",
+          "required": false,
+          "description": "Label text; names the group."
+        },
+        "bind": {
+          "type": "string",
+          "required": false,
+          "description": "Two-way state path for the chosen value."
+        },
+        "value": {
+          "type": "string | number",
+          "required": false,
+          "description": "Chosen option value. Empty chooses none."
+        },
+        "options": {
+          "type": "Array<{ value: string | number; label: string; color: string; disabled?: boolean }>",
+          "required": true,
+          "description": "One swatch per option: named by label, painted with color."
+        },
+        "size": {
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "description": "Swatch size. Default \"md\"."
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": false,
+          "description": "Disable every swatch."
+        }
+      },
+      "events": {
+        "on_change": {
+          "type": "EventAction",
+          "required": false,
+          "description": "Fired when a swatch is picked."
+        }
+      },
+      "example": {
+        "type": "swatches",
+        "bind": "{state.accent}",
+        "props": {
+          "label": "Accent",
+          "options": [
+            {
+              "value": "teal",
+              "label": "Teal",
+              "color": "#14b8a6"
+            },
+            {
+              "value": "plum",
+              "label": "Plum",
+              "color": "#8e4585"
+            }
+          ]
+        }
+      },
+      "pocket": {
+        "state": {
+          "accent": "teal"
+        },
+        "ui": {
+          "type": "flex",
+          "props": {
+            "direction": "column",
+            "gap": "12px"
+          },
+          "children": [
+            {
+              "type": "swatches",
+              "bind": "state.accent",
+              "props": {
+                "label": "Menu accent",
+                "options": [
+                  {
+                    "value": "teal",
+                    "label": "Teal",
+                    "color": "#14b8a6"
+                  },
+                  {
+                    "value": "plum",
+                    "label": "Plum",
+                    "color": "#8e4585"
+                  },
+                  {
+                    "value": "sand",
+                    "label": "Sand",
+                    "color": "#d6c29a"
+                  },
+                  {
+                    "value": "ink",
+                    "label": "Ink",
+                    "color": "#1f2937"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "Accent: {state.accent}"
               }
             }
           ]

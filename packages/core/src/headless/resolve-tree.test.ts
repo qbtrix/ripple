@@ -178,12 +178,9 @@ describe('resolveTree', () => {
 			expect(leaves).toEqual(['a', 'b']);
 		});
 
-		it('does NOT resolve items from loop context (known engine limit)', () => {
-			// NodeRenderer.svelte reads `each` items from the data bag or state
-			// only — never from loop context — so a nested each over an outer
-			// item's array yields nothing THERE too. Pinned so the headless
-			// runtime is not "fixed" into diverging from the Svelte one; the
-			// fix, when it comes, has to land in both.
+		it('resolves items from an outer loop variable (nested each)', () => {
+			// Shared with NodeRenderer.svelte: a path whose first segment is a
+			// loop variable in scope reads from that variable.
 			const tree = resolveTree(
 				node({
 					type: 'each',
@@ -200,7 +197,7 @@ describe('resolveTree', () => {
 				}),
 				{ state: { groups: [{ name: 'eng', members: ['a', 'b'] }] } }
 			);
-			expect(tree.nodes).toEqual([]);
+			expect(tree.nodes.map((n) => n.props.content)).toEqual(['a', 'b']);
 		});
 	});
 

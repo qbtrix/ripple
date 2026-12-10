@@ -67,7 +67,7 @@ These run inside the render and never reach your app:
 | `set` | `target`, `value?` | Writes `value` to the state path `target`. With no `value`, it writes the value the event carried (the new text of an input, for example). |
 | `toggle` | `target`, `value?` | On a boolean, flips it. On an array, adds `value` if it is missing and removes it if present. |
 | `push` | `target`, `value?` | Appends `value` to the array at `target`, creating the array if needed. |
-| `remove` | `target`, `index?`, `value?` | Removes an item from the array at `target`, by `index` (a number literal) or by matching `value`. Objects match by content. Inside a loop, remove by `"value": "{item}"`. |
+| `remove` | `target`, `index?`, `value?` | Removes an item from the array at `target`, by `index` or by matching `value`. Objects match by content. Inside a loop, remove by `"index": "{index}"`: it removes that row even when two rows are equal, where a `value` match removes the first equal one. An index that is not a whole number removes nothing. |
 | `open` | `target` | Sets `target` to `true`. Handy for dialogs. |
 
 ```ripple
@@ -105,7 +105,7 @@ These run inside the render and never reach your app:
               {
                 "type": "button",
                 "props": { "label": "Remove", "variant": "ghost", "size": "sm" },
-                "on_click": { "action": "remove", "target": "items", "value": "{item}" }
+                "on_click": { "action": "remove", "target": "items", "index": "{index}" }
               }
             ]
           }

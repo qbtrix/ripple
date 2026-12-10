@@ -77,9 +77,9 @@ export const manifestActions: Record<string, ActionSpec> = {
       action: '"remove"',
       target: 'string — state path to an array.',
       'value?': 'any — first matching item is removed.',
-      'index?': 'number — remove by position instead.',
+      'index?': 'number | string — remove by position instead. Inside each, use "{index}": it removes that row even when two rows are equal. Not a whole number: nothing is removed.',
     },
-    example: { action: 'remove', target: 'todos', index: 0 },
+    example: { action: 'remove', target: 'todos', index: '{index}' },
   },
 
   open: {
