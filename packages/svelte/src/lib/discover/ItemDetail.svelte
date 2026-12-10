@@ -156,7 +156,7 @@
       tall={isPage}
     />
   {:else}
-    <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} alt={item.alt} durationS={item.durationS} {tint} {initial} />
+    <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} alt={item.alt} durationS={item.durationS} {tint} {initial} {agent} />
   {/if}
 {/snippet}
 

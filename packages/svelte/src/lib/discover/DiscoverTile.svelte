@@ -30,7 +30,7 @@
   import ItemArt from './ItemArt.svelte';
   import { initialFor, tintFor } from './art.js';
   import { isPlainClick } from './href.js';
-  import { agentConnectors, publishedDate, showUsage, usageLabel } from './item.js';
+  import { agentConnectors, agentInfo, publishedDate, showUsage, usageLabel } from './item.js';
   import CreatorLine from './CreatorLine.svelte';
   import type { DiscoverItem } from './types.js';
 
@@ -81,7 +81,7 @@
   <div
     class="relative overflow-hidden rounded-2xl transition-transform duration-150 ease-out group-focus-within/tile:-translate-y-px group-hover/tile:-translate-y-px motion-reduce:transition-none motion-reduce:group-focus-within/tile:translate-y-0 motion-reduce:group-hover/tile:translate-y-0"
   >
-    <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} mediaUrl={item.mediaUrl} alt={item.alt} durationS={item.durationS} width={item.width} height={item.height} tint={tintFor(item.id)} initial={initialFor(item.title)} />
+    <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} mediaUrl={item.mediaUrl} alt={item.alt} durationS={item.durationS} width={item.width} height={item.height} tint={tintFor(item.id)} initial={initialFor(item.title)} agent={agentInfo(item)} />
     {#if href}
       <!-- Laid over the art, not wrapped round it, so a motion loop's pause button (z-2) stays its own control. -->
       <a href={safeUrl(href)} {target} {rel} onclick={openInPlace} tabindex="-1" aria-hidden="true" class="absolute inset-0 z-[1]"></a>

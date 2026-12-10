@@ -137,3 +137,22 @@ describe('ItemArt motion loop', () => {
     expect(observers[0].disconnect).toHaveBeenCalled();
   });
 });
+
+describe('ItemArt agent chat art', () => {
+  const agent = { does: 'Sorts mail.', starters: [], needs: ['Gmail'], sample: [{ role: 'user' as const, text: 'Hi' }, { role: 'agent' as const, text: 'Hello' }] };
+
+  it('a broken avatar inside the art drops to the monogram, and the art stays one named image', async () => {
+    const { container } = render(ItemArt, { ...base, kind: 'agent', imageUrl: 'https://cdn.example.com/a.png', agent });
+    const art = container.querySelector('[data-testid="discover-agent-art"]');
+    expect(art?.getAttribute('role')).toBe('img');
+    expect(art?.getAttribute('aria-label')).toBe('Sample chat with Alpha');
+    await fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-testid="discover-agent-monogram"]')?.textContent).toBe('A');
+  });
+
+  it("the maker's alt names the art", () => {
+    const { container } = render(ItemArt, { ...base, kind: 'agent', imageUrl: null, agent, alt: 'A robot sorting letters' });
+    expect(container.querySelector('[data-testid="discover-agent-art"]')?.getAttribute('aria-label')).toBe('A robot sorting letters');
+  });
+});
