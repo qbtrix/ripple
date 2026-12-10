@@ -30,6 +30,12 @@
     required?: boolean;
     name?: string;
     autocomplete?: HTMLInputElement['autocomplete'];
+    /** Which on-screen keyboard to show ("decimal" for a price), without type="number" validation. */
+    inputmode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
+    /** Auto-capitals on phones; "off" for addresses, codes and handles. */
+    autocapitalize?: 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
+    /** Browser spellcheck; false for addresses, codes and handles. */
+    spellcheck?: boolean;
     error?: string;
     helper?: string;
     prefix?: Snippet;
@@ -58,6 +64,9 @@
     required = false,
     name,
     autocomplete,
+    inputmode,
+    autocapitalize,
+    spellcheck,
     error,
     helper,
     prefix,
@@ -168,6 +177,9 @@
       readonly={readOnly}
       {required}
       {autocomplete}
+      {inputmode}
+      {autocapitalize}
+      spellcheck={spellcheck === undefined ? undefined : spellcheck ? 'true' : 'false'}
       value={value ?? ''}
       aria-label={ariaLabel}
       aria-invalid={error || ariaInvalid === true || ariaInvalid === 'true' ? 'true' : undefined}
