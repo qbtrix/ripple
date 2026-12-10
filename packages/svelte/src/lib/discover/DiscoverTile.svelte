@@ -23,6 +23,7 @@
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import GitFork from '@lucide/svelte/icons/git-fork';
+  import Plus from '@lucide/svelte/icons/plus';
   import Chip from '../widgets/display/Chip.svelte';
   import { cn } from '$lib/utils.js';
   import ItemActions from './ItemActions.svelte';
@@ -97,7 +98,7 @@
       {#if item.desc}
         <p class="m-0 truncate text-footnote text-muted-foreground @max-[15rem]/tile:hidden">{item.desc}</p>
       {/if}
-{#if connectors.names.length}
+      {#if connectors.names.length}
         <p class="m-0 mt-1 truncate text-caption-1 text-muted-foreground @max-[15rem]/tile:hidden" data-testid="discover-agent-connectors">
           <span class="sr-only">Connects to </span>{connectors.names.join(' · ')}{#if connectors.more}<span class="tabular-nums"> +{connectors.more}</span>{/if}
         </p>
@@ -105,7 +106,7 @@
       <CreatorLine creator={item.creator} class="mt-1" />
       {#if showUsage(item) || published}
         <p class="m-0 mt-1 flex flex-wrap items-center gap-x-1.5 text-caption-1 text-muted-foreground tabular-nums @max-[15rem]/tile:hidden" data-testid="discover-meta">
-          {#if showUsage(item)}<span class="inline-flex items-center gap-1.5 whitespace-nowrap"><GitFork class="size-3" aria-hidden="true" />{usageLabel(item)}</span>{/if}
+          {#if showUsage(item)}<span class="inline-flex items-center gap-1.5 whitespace-nowrap">{#if item.kind === 'agent'}<Plus class="size-3" aria-hidden="true" />{:else}<GitFork class="size-3" aria-hidden="true" />{/if}{usageLabel(item)}</span>{/if}
           {#if showUsage(item) && published}<span aria-hidden="true">·</span>{/if}
           {#if published}<span class="whitespace-nowrap">{published}</span>{/if}
         </p>

@@ -185,15 +185,19 @@ view uses.
 - **Agent** is an assistant someone set up. Its primary is "Add to Paw OS",
   which needs an account and goes through `remixHref` / `onremix` like a
   studio recipe, so there is no separate Remix icon or button. Its art is the
-  avatar (`imageUrl`) in a circle, or a neutral monogram without one. A tile
+  avatar (`imageUrl`) in a circle, or a neutral monogram without one (sized
+  off the frame, so it shrinks in a row). A tile
   or row shows the one line and up to four connector names ("Gmail · Slack ·
   Notion · Drive +2", from `agentConnectors(item)`). The optional `agent`
   block (`{ does, needs, starters, sample }`) fills the detail view: "What it
   does", "What it connects to" (chips), "Try asking" (the starters) and the
-  sample chat as a two-sided transcript. On a page it sits under the avatar;
-  in an overlay, under the title. Empty parts are left out, and an agent with
-  no block still draws its card. All agent text renders as text, never HTML.
-  It lands in the "More to try" section.
+  sample chat as a two-sided transcript. It always follows the title (on a
+  page, in the info panel after the actions; in an overlay, under the title),
+  so its headings sit one level below it. Missing arrays, null text and blank
+  entries are dropped, empty parts are left out, and an agent with no block
+  still draws its card. All agent text renders as text, never HTML. The
+  usage line counts adds ("3 added", with a plus icon). It lands in the
+  "More to try" section.
 
 Four optional media fields:
 
@@ -390,9 +394,9 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 | `discoverSections(brand)`, `groupSections(items)`, `sectionFilter(key)`, `relatedHeading(kind)` | helper | The shared section copy, grouping, "All …" filters and related heading (see above). |
 | `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim`, `Use this recipe` or `Add to Paw OS` needing an account, or `null`. |
 | `mediaFor(item)` | helper | The playable media `{ kind, url }` for a studio item, or `null`. |
-| `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`. |
+| `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`; for an agent `Not added yet`, `1 added`. |
 | `isStudioKind(kind)` | helper | True for `image`, `video`, `motion` and `music`. |
-| `agentConnectors(item, max = 4)` | helper | An agent's connector names for a card, `{ names, more }`. |
+| `agentConnectors(item, max = 4)` | helper | An agent's connector names for a card, `{ names, more }`; empty for other kinds. |
 | `lengthLabel(seconds)` | helper | A video or loop's length: `0:12`, `1:02:05`, or `null` when unknown. |
 | `formatDiscoverDate(iso)`, `publishedDate(item)`, `updatedDate(item)` | helper | Hydration-stable dates: "Oct 22, 2026" in English and UTC, or `null`; the published date (`createdAt`, else `updatedAt`); the update date only when more than a day after the first publish. |
 | `creatorInitials(name)` | helper | Up to two initials for the avatar fallback: `Asha Rao` gives `AR`. |

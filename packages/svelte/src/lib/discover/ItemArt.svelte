@@ -1,22 +1,23 @@
 <!-- discover/ItemArt.svelte — the picture for one Discover item, 16:9 unless
-     both `width` and `height` are known (then the box keeps the media's shape,
-     clamped to 1:3 .. 3:1):
-     the image when there is one, a tinted placeholder with the title's
-     initial when there is not, a music cover for a song with no picture, and a
-     motion item's silent loop over its poster, and an agent's avatar in a
-     circle (or a neutral monogram). Badges sit bottom-right: a
-     play badge on every video, a "Motion" badge on a motion loop, and the
-     length ("0:12") on either when it is known. Props in, markup out: the
+     both `width` and `height` are known (then the box keeps the media's
+     shape, clamped to 1:3 .. 3:1). It draws one of: the image; a tinted
+     placeholder with the title's initial; a music cover for a song with no
+     picture; a motion item's silent loop over its poster; or an agent's
+     avatar in a circle, with a neutral monogram (sized off the frame's width,
+     so it shrinks in a row) when there is no picture or it fails. Badges sit
+     bottom-right: a play badge on every video, a "Motion" badge on a loop,
+     and the length ("0:12") on either when known. Props in, markup out: the
      <img> and the loop's <video> are in the server HTML. The loop carries
      `muted loop playsinline` but no `autoplay`; after mount it plays while on
      screen, unless the visitor asks for reduced motion (autoplay.ts). A
      pause/play button (top-right, z-2) stops or starts it; a card that links
-     its art must keep that link a sibling under the button, not a wrapper. Only
-     http(s) urls reach src or poster; a picture that fails to load drops to
-     the placeholder after hydration, and the server frame is unchanged. The
-     maker's `alt` labels the picture, the loop and the music cover; without
-     it the labels come from the title. The placeholder always reads "Preview
-     of <title>", so it never claims a picture that is not there. -->
+     its art must keep that link a sibling under the button, not a wrapper.
+     Only http(s) urls reach src or poster; a picture that fails to load
+     drops to its fallback after hydration, and the server frame is
+     unchanged. The maker's `alt` labels the picture, the loop and the music
+     cover; without it the labels come from the title. The placeholder always
+     reads "Preview of <title>", so it never claims a picture that is not
+     there. -->
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import Music from '@lucide/svelte/icons/music';
@@ -105,7 +106,7 @@
 
 {#if kind === 'agent'}
   <!-- An agent: its avatar in a circle, or a neutral monogram (no tint, it is a someone, not a picture). -->
-  <div class={cn(frameClass, 'grid place-items-center bg-muted', className)} style={ratio}>
+  <div class={cn(frameClass, '@container grid place-items-center bg-muted', className)} style={ratio}>
     {#if showImage}
       <img
         class="aspect-square h-3/5 rounded-full border border-border object-cover"
@@ -118,7 +119,7 @@
       />
     {:else}
       <span
-        class="grid aspect-square h-3/5 place-items-center rounded-full border border-border bg-background text-3xl font-semibold text-muted-foreground select-none"
+        class="grid aspect-square h-3/5 place-items-center rounded-full border border-border bg-background text-[16cqw] leading-none font-semibold text-muted-foreground select-none"
         role="img"
         aria-label={`Avatar for ${title}`}
         data-testid="discover-agent-monogram">{initial}</span

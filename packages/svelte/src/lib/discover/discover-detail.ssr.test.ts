@@ -344,6 +344,33 @@ describe('ItemDetail — agent', () => {
     expect(body).not.toContain('Remix in Paw OS');
   });
 
+  it('on a page the agent block follows the h1, so the outline never skips', () => {
+    const { body } = render(ItemDetail, { props: { item: agent, layout: 'page' } });
+    expect(body.indexOf('<h1')).toBeGreaterThan(-1);
+    expect(body.indexOf('<h1')).toBeLessThan(body.indexOf('What it does'));
+    expect(body).toMatch(/<h2[^>]*>What it does<\/h2>/);
+    expect(render(ItemDetail, { props: { item: agent, layout: 'overlay' } }).body).toMatch(/<h3[^>]*>What it does<\/h3>/);
+  });
+
+  it('labels the sample chat with the agent name and counts adds', () => {
+    const { body } = render(ItemDetail, { props: { item: agent, layout: 'overlay' } });
+    expect(body).toContain('<span class="sr-only">Inbox helper: </span>');
+    expect(body).toContain('<span class="sr-only">You: </span>');
+    expect(body).toContain('4 added');
+    expect(body).toContain('aria-label="Agent details"');
+  });
+
+  it('a partial agent payload (missing arrays, null text) renders without throwing', () => {
+    const partial = { ...agent, agent: { does: null, needs: null, sample: [{ role: 'agent', text: null }, { role: 'user', text: 'Hi' }] } } as unknown as DiscoverItem;
+    for (const layout of ['page', 'overlay'] as const) {
+      const { body } = render(ItemDetail, { props: { item: partial, layout } });
+      expect(body).toContain('data-renderer="agent"');
+      expect(body).not.toContain('What it does');
+      expect(count(body, /data-role=/g)).toBe(1);
+    }
+    expect(render(DiscoverTile, { props: { item: partial } }).body).not.toContain('discover-agent-connectors');
+  });
+
   it('an agent with no agent block still renders its card', () => {
     const { body } = render(ItemDetail, { props: { item: { ...agent, agent: null, imageUrl: null }, layout: 'page' } });
     expect(body).toContain('data-renderer="agent"');

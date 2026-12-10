@@ -1,14 +1,16 @@
-<!-- discover/ItemDetail.svelte — one Discover item in full: the renderer picked
-     by rendererFor (the studio player, the live page in a LiveFrame, an
-     agent's avatar, or the picture), the title and line, the creator row (avatar, name, "Published
-     <date>" and "· Updated <date>" when it changed more than a day later;
-     dates are fixed-locale UTC so hydration never rewrites them), the usage
-     line (left out at zero), the `madeWith` line, what it was remixed from,
-     its tags (links with `tagHref`, plain chips otherwise) and the actions.
-     An agent with an `agent` block also gets "What it does", "What it
-     connects to" (chips), "Try asking" (starters) and the sample chat as a
-     two-sided transcript; on a page it sits under the avatar, in an overlay
-     under the title. All of it is text, never HTML.
+<!-- discover/ItemDetail.svelte — one Discover item in full: the renderer
+     picked by rendererFor (the studio player, the live page in a LiveFrame,
+     an agent's avatar, or the picture), the title and line, the creator row
+     (avatar, name, "Published <date>" and "· Updated <date>" when it changed
+     more than a day later; dates are fixed-locale UTC so hydration never
+     rewrites them), the usage line (left out at zero), the `madeWith` line,
+     what it was remixed from, its tags (links with `tagHref`, plain chips
+     otherwise) and the actions. An agent with details (agentInfo) also gets
+     "What it does", "What it connects to" (chips), "Try asking" (starters)
+     and the sample chat as a two-sided transcript. It always follows the
+     title in DOM order (page: in the info panel after the actions; overlay:
+     after the title), so its headings sit one level under the title and the
+     outline never skips. All of it is text, never HTML.
 
      Two layouts. layout="page" is the item's own route: one bordered card
      (container `item-page`) with the preview large on the left (a site, game
@@ -27,13 +29,13 @@
      Actions: the primary (Use / Play link to the live page; Claim / Use this
      recipe as `remixHref` link or `onremix` button), a "Remix in Paw OS" for
      tools and games only (a studio, site or agent primary already is the
-     remix), and
-     a ⋯ menu with Copy link (`href` or `oncopylink`) and Report (`onreport`).
+     remix), and a ⋯ menu with Copy link (`href` or `oncopylink`) and Report (`onreport`).
      Without `oncopylink`, Copy link writes `href` resolved against the page to
      the clipboard. Renders fully on the server. -->
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import GitFork from '@lucide/svelte/icons/git-fork';
+  import Plus from '@lucide/svelte/icons/plus';
   import Maximize2 from '@lucide/svelte/icons/maximize-2';
   import Chip from '../widgets/display/Chip.svelte';
   import { Button } from '../components/ui/button/index.js';
@@ -45,7 +47,7 @@
   import LiveFrame from './LiveFrame.svelte';
   import { initialFor, tintFor } from './art.js';
   import { isPlainClick, itemHref } from './href.js';
-  import { httpUrl, isStudioKind, primaryFor, publishedDate, rendererFor, showUsage, updatedDate, usageLabel } from './item.js';
+  import { agentInfo, httpUrl, isStudioKind, primaryFor, publishedDate, rendererFor, showUsage, updatedDate, usageLabel } from './item.js';
   import type { DiscoverItem } from './types.js';
 
   let {
@@ -102,10 +104,8 @@
   const liveUrl = $derived(httpUrl(item.liveUrl));
   // A studio, site or agent primary is already the remix; a second button would repeat it.
   const remixButton = $derived(!isStudioKind(item.kind) && item.kind !== 'site' && item.kind !== 'agent' && Boolean(remixHref || onremix));
-  const agent = $derived(renderer === 'agent' ? item.agent : null);
-  const needs = $derived(agent?.needs.filter((n) => n.trim()) ?? []);
-  const starters = $derived(agent?.starters.filter((t) => t.trim()) ?? []);
-  const sample = $derived(agent?.sample.filter((m) => m.text.trim()) ?? []);
+  // Cleaned: blanks dropped, missing arrays and null text filled in.
+  const agent = $derived(renderer === 'agent' ? agentInfo(item) : null);
   const sectionTitle = 'm-0 text-headline text-foreground';
   // One level under the title, so the outline never skips a level.
   const subheading = $derived(heading === 'h1' ? 'h2' : 'h3');
@@ -162,36 +162,36 @@
 
 {#snippet agentBlock()}
   {#if agent}
-    <section class="flex flex-col gap-5" aria-label="About this agent" data-testid="discover-agent-block">
-      {#if agent.does.trim()}
+    <section class="flex flex-col gap-5" aria-label="Agent details" data-testid="discover-agent-block">
+      {#if agent.does}
         <div class="flex flex-col gap-1.5">
           <svelte:element this={subheading} class={sectionTitle}>What it does</svelte:element>
           <p class={cn('m-0 text-muted-foreground', metaText)}>{agent.does}</p>
         </div>
       {/if}
-      {#if needs.length}
+      {#if agent.needs.length}
         <div class="flex flex-col gap-1.5">
           <svelte:element this={subheading} class={sectionTitle}>What it connects to</svelte:element>
           <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {#each needs as need, i (i)}<li><Chip size="sm" label={need} /></li>{/each}
+            {#each agent.needs as need, i (i)}<li><Chip size="sm" label={need} /></li>{/each}
           </ul>
         </div>
       {/if}
-      {#if starters.length}
+      {#if agent.starters.length}
         <div class="flex flex-col gap-1.5">
           <svelte:element this={subheading} class={sectionTitle}>Try asking</svelte:element>
           <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
-            {#each starters as starter, i (i)}
+            {#each agent.starters as starter, i (i)}
               <li class={cn('rounded-lg border border-border px-3 py-2 text-foreground', metaText)}>{starter}</li>
             {/each}
           </ul>
         </div>
       {/if}
-      {#if sample.length}
+      {#if agent.sample.length}
         <div class="flex flex-col gap-1.5">
           <svelte:element this={subheading} class={sectionTitle}>Sample chat</svelte:element>
           <ol class="m-0 flex list-none flex-col gap-2 p-0" data-testid="discover-agent-sample">
-            {#each sample as msg, i (i)}
+            {#each agent.sample as msg, i (i)}
               <li class={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')} data-role={msg.role}>
                 <p
                   class={cn(
@@ -200,7 +200,7 @@
                     msg.role === 'user' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-muted text-foreground',
                   )}
                 >
-                  <span class="sr-only">{msg.role === 'user' ? 'You: ' : 'Agent: '}</span>{msg.text}
+                  <span class="sr-only">{msg.role === 'user' ? 'You: ' : `${item.title}: `}</span>{msg.text}
                 </p>
               </li>
             {/each}
@@ -237,7 +237,10 @@
     <div class={cn('flex flex-col', isPage ? 'gap-1.5' : 'gap-1')}>
       {#if showUsage(item)}
         <p class={cn('m-0 flex items-center gap-1.5 text-muted-foreground tabular-nums', isPage ? 'text-callout' : 'text-caption-1')}>
-          <GitFork class={isPage ? 'size-3.5' : 'size-3'} aria-hidden="true" />{usageLabel(item)}
+          {#if item.kind === 'agent'}<Plus class={isPage ? 'size-3.5' : 'size-3'} aria-hidden="true" />{:else}<GitFork
+              class={isPage ? 'size-3.5' : 'size-3'}
+              aria-hidden="true"
+            />{/if}{usageLabel(item)}
         </p>
       {/if}
       {#if item.remixedFrom}
@@ -319,7 +322,6 @@
         data-testid="discover-page-preview"
       >
         {@render preview()}
-        {#if agent}<div class="mt-5 px-1 pb-1 @lg/item-page:px-2">{@render agentBlock()}</div>{/if}
       </div>
       <aside
         class="flex min-w-0 flex-col gap-5 p-5 @lg/item-page:p-6 @4xl/item-page:sticky @4xl/item-page:top-4"
@@ -328,6 +330,7 @@
       >
         {@render titleBlock()}
         {@render actions()}
+        {#if agent}<div class="border-t border-border pt-5">{@render agentBlock()}</div>{/if}
         <div class="flex flex-col gap-4 border-t border-border pt-5">{@render meta()}</div>
       </aside>
     </div>

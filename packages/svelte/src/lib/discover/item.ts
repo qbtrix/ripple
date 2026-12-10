@@ -1,11 +1,13 @@
 // discover/item.ts — what a tile, a row or the detail view derives from a
 // DiscoverItem: the studio flag, the usage line (and whether to show it), the
-// playable media, the primary action, which renderer the detail uses, and a
-// video or loop's length (lengthLabel: "0:12"). Pure functions, so the
-// components stay props-in markup-out and the rules are testable without a
-// DOM. Only http(s) urls survive into an href or a src.
+// playable media, the primary action, which renderer the detail uses, a
+// video or loop's length (lengthLabel: "0:12"), and an agent's details
+// (agentInfo, agentConnectors), cleaned so a partial payload never breaks a
+// render. Pure functions, so the components stay props-in markup-out and the
+// rules are testable without a DOM. Only http(s) urls survive into an href or
+// a src.
 
-import type { DiscoverItem, DiscoverMediaKind } from './types.js';
+import type { DiscoverAgent, DiscoverItem, DiscoverMediaKind } from './types.js';
 
 export interface DiscoverPrimary {
   label: 'Use' | 'Play' | 'Claim' | 'Use this recipe' | 'Add to Paw OS';
@@ -41,8 +43,16 @@ export function usedLabel(count: number): string {
   return `${compact.format(count).toLowerCase()} used`;
 }
 
-export const usageLabel = (item: DiscoverItem): string =>
-  isStudioKind(item.kind) ? usedLabel(item.remixCount) : remixLabel(item.remixCount);
+/** Agent listings count adds to Paw OS. */
+export function addedLabel(count: number): string {
+  if (!Number.isFinite(count) || count <= 0) return 'Not added yet';
+  return `${compact.format(count).toLowerCase()} added`;
+}
+
+export function usageLabel(item: DiscoverItem): string {
+  if (item.kind === 'agent') return addedLabel(item.remixCount);
+  return isStudioKind(item.kind) ? usedLabel(item.remixCount) : remixLabel(item.remixCount);
+}
 
 /** False at zero, so a card can drop "No remixes yet" instead of printing it. */
 export const showUsage = (item: DiscoverItem): boolean => Number.isFinite(item.remixCount) && item.remixCount > 0;
@@ -74,8 +84,25 @@ export function rendererFor(item: DiscoverItem): DiscoverRenderer {
 }
 
 /** Up to `max` connector names for a card, and how many more there are. */
+const cleanText = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const cleanList = (v: unknown): string[] => (Array.isArray(v) ? v.map(cleanText).filter(Boolean) : []);
+
+/** An agent's block with blanks dropped and missing parts filled in, or null
+ *  when the item is not an agent or the block has nothing to show. Payloads
+ *  come off the wire, so nulls and missing arrays are expected, not errors. */
+export function agentInfo(item: DiscoverItem): DiscoverAgent | null {
+  const raw = item.kind === 'agent' ? (item.agent as Partial<DiscoverAgent> | null | undefined) : null;
+  if (!raw) return null;
+  const sample = (Array.isArray(raw.sample) ? raw.sample : [])
+    .map((m) => ({ role: m?.role === 'user' ? ('user' as const) : ('agent' as const), text: cleanText(m?.text) }))
+    .filter((m) => m.text);
+  const info = { does: cleanText(raw.does), needs: cleanList(raw.needs), starters: cleanList(raw.starters), sample };
+  return info.does || info.needs.length || info.starters.length || info.sample.length ? info : null;
+}
+
+/** Up to `max` connector names for an agent's card, and how many more there are. Empty for other kinds. */
 export function agentConnectors(item: DiscoverItem, max = 4): { names: string[]; more: number } {
-  const all = (item.agent?.needs ?? []).map((n) => n.trim()).filter(Boolean);
+  const all = agentInfo(item)?.needs ?? [];
   return { names: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 

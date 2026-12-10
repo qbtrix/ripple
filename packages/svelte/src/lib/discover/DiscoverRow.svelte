@@ -12,6 +12,7 @@
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import GitFork from '@lucide/svelte/icons/git-fork';
+  import Plus from '@lucide/svelte/icons/plus';
   import Chip from '../widgets/display/Chip.svelte';
   import { cn } from '$lib/utils.js';
   import ItemActions from './ItemActions.svelte';
@@ -95,7 +96,7 @@
   </div>
   <div class="hidden w-40 shrink-0 flex-col gap-0.5 text-caption-1 text-muted-foreground md:flex" data-testid="discover-meta">
     {#if showUsage(item)}
-      <span class="inline-flex items-center gap-1 tabular-nums"><GitFork class="size-3" aria-hidden="true" />{usageLabel(item)}</span>
+      <span class="inline-flex items-center gap-1 tabular-nums">{#if item.kind === 'agent'}<Plus class="size-3" aria-hidden="true" />{:else}<GitFork class="size-3" aria-hidden="true" />{/if}{usageLabel(item)}</span>
     {/if}
     {#if published}<span class="tabular-nums">{published}</span>{/if}
   </div>
