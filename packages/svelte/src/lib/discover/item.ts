@@ -14,7 +14,7 @@ export interface DiscoverPrimary {
 }
 
 export const isStudioKind = (kind: DiscoverItem['kind']): boolean =>
-  kind === 'image' || kind === 'video' || kind === 'music';
+  kind === 'image' || kind === 'video' || kind === 'motion' || kind === 'music';
 
 export function httpUrl(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -67,6 +67,16 @@ export function rendererFor(item: DiscoverItem): DiscoverRenderer {
   if (isStudioKind(item.kind)) return mediaFor(item) ? 'media' : 'art';
   if (item.kind === 'site' || item.kind === 'game' || item.kind === 'tool') return httpUrl(item.liveUrl) ? 'frame' : 'art';
   return 'art';
+}
+
+/** "0:12", "1:05:03": a video or motion loop's length; null when unknown or junk. */
+export function lengthLabel(seconds: number | null | undefined): string | null {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.max(1, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const ss = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
 const dateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

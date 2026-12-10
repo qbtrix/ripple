@@ -1,23 +1,37 @@
-<!-- discover/ItemArt.svelte — the 16:9 picture for one Discover item: the image
-     when there is one, a tinted placeholder with the title's initial when there
-     is not, a music cover for a song with no picture, and a play badge on every
-     video, poster or not. Props in, markup out: the <img> is in the server HTML.
-     Only an http(s) imageUrl reaches src; a picture that fails to load drops
-     to the placeholder after hydration, and the server frame is unchanged.
-     The labels are derived here from the title, so the placeholder never
-     claims a poster that is not there. -->
+<!-- discover/ItemArt.svelte — the picture for one Discover item, 16:9 unless
+     both `width` and `height` are known (then the box keeps the media's shape):
+     the image when there is one, a tinted placeholder with the title's
+     initial when there is not, a music cover for a song with no picture, and a
+     motion item's silent loop over its poster. Badges sit bottom-right: a
+     play badge on every video, a "Motion" badge on a motion loop, and the
+     length ("0:12") on either when it is known. Props in, markup out: the
+     <img> and the loop's <video> are in the server HTML. The loop carries
+     `muted loop playsinline` but no `autoplay`; it starts after mount, and
+     never for a visitor who asks for reduced motion (autoplay.ts). Only
+     http(s) urls reach src or poster; a picture that fails to load drops to
+     the placeholder after hydration, and the server frame is unchanged. The
+     maker's `alt` labels the picture, the loop and the music cover; without
+     it the labels come from the title. The placeholder always reads "Preview
+     of <title>", so it never claims a picture that is not there. -->
 <script lang="ts">
   import { safeUrl } from '@ripple-ui/core';
   import Music from '@lucide/svelte/icons/music';
   import Play from '@lucide/svelte/icons/play';
   import { cn } from '$lib/utils.js';
-  import { httpUrl } from './item.js';
-  import type { DiscoverMediaKind } from './types.js';
+  import { autoplayLoop } from './autoplay.js';
+  import { httpUrl, lengthLabel } from './item.js';
+  import type { DiscoverKind, DiscoverMediaKind } from './types.js';
 
   let {
     imageUrl,
     title,
     mediaKind = null,
+    kind,
+    mediaUrl = null,
+    alt = null,
+    durationS = null,
+    width = null,
+    height = null,
     tint,
     initial,
     class: className,
@@ -26,6 +40,16 @@
     /** The item's title; the alt text and placeholder label are built from it. */
     title: string;
     mediaKind?: DiscoverMediaKind | null;
+    /** The item's kind. 'motion' with an http(s) `mediaUrl` draws the silent loop. */
+    kind?: DiscoverKind;
+    mediaUrl?: string | null;
+    /** The maker's alt text; wins over the one built from the title. */
+    alt?: string | null;
+    /** Length in seconds, shown as a badge on a video or motion loop. */
+    durationS?: number | null;
+    /** The media's size; with both, the box keeps its shape instead of 16:9. */
+    width?: number | null;
+    height?: number | null;
     /** The placeholder's colour, from tintFor(). A CSS colour or var(). */
     tint: string;
     /** The placeholder's glyph, from initialFor(). */
@@ -37,42 +61,70 @@
   // Keyed on the url, so a new picture gets its own try without an effect.
   let failedSrc = $state<string | null>(null);
   const showImage = $derived(src !== null && failedSrc !== src);
-  const imgAlt = $derived(mediaKind === 'video' ? `Video poster for ${title}` : mediaKind === 'audio' ? `Song cover for ${title}` : `Preview of ${title}`);
+  const isMotion = $derived(kind === 'motion');
+  const loopSrc = $derived(isMotion ? httpUrl(mediaUrl) : null);
+  const length = $derived(isMotion || mediaKind === 'video' ? lengthLabel(durationS) : null);
+  const label = $derived(alt?.trim() || null);
+  const imgAlt = $derived(label ?? (mediaKind === 'video' ? `Video poster for ${title}` : mediaKind === 'audio' ? `Song cover for ${title}` : `Preview of ${title}`));
 
-  const frameClass = 'aspect-video w-full overflow-hidden rounded-[10px] border border-border bg-muted';
+  const sized = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  const ratio = $derived(sized(width) && sized(height) ? `aspect-ratio: ${width} / ${height};` : '');
+  const frameClass = $derived(cn('w-full overflow-hidden rounded-[10px] border border-border bg-muted', !ratio && 'aspect-video'));
   // Two washes mixed off the tint, anchored top-left so it reads as artwork.
   const blankWash =
     'background-image: radial-gradient(118% 118% at 18% 0%, color-mix(in srgb, var(--art-tint) 30%, transparent), transparent 62%), linear-gradient(158deg, color-mix(in srgb, var(--art-tint) 14%, transparent), transparent 70%)';
+  const pill = 'rounded-full bg-background/80 px-2 py-0.5 text-caption-2 font-medium text-foreground tabular-nums';
 </script>
 
 {#snippet badge()}
-  {#if mediaKind === 'video'}
-    <span
-      class="absolute right-2 bottom-2 grid size-7 place-items-center rounded-full bg-background/80 text-foreground"
-      aria-hidden="true"
-      data-testid="discover-video-badge"
-    >
-      <Play class="size-3.5" />
+  {#if isMotion || mediaKind === 'video'}
+    <span class="absolute right-2 bottom-2 flex items-center gap-1" aria-hidden="true">
+      {#if isMotion}<span class={pill} data-testid="discover-motion-badge">Motion</span>{/if}
+      {#if length}<span class={pill} data-testid="discover-length-badge">{length}</span>{/if}
+      {#if !isMotion}
+        <span class="grid size-7 place-items-center rounded-full bg-background/80 text-foreground" data-testid="discover-video-badge">
+          <Play class="size-3.5" />
+        </span>
+      {/if}
     </span>
   {/if}
 {/snippet}
 
-{#if mediaKind === 'audio' && !showImage}
+{#if loopSrc}
+  <div class={cn(frameClass, 'relative', className)} style={ratio}>
+    <!-- A silent loop: no speech, so no caption track. -->
+    <!-- svelte-ignore a11y_media_has_caption -->
+    <video
+      class="block h-full w-full object-cover object-top"
+      src={safeUrl(loopSrc, { kind: 'resource' })}
+      poster={safeUrl(src ?? undefined, { kind: 'resource' })}
+      muted
+      loop
+      playsinline
+      preload={src ? 'none' : 'metadata'}
+      aria-label={label ?? `Motion: ${title}`}
+      data-testid="discover-motion-loop"
+      use:autoplayLoop
+    ></video>
+    {@render badge()}
+  </div>
+{:else if mediaKind === 'audio' && !showImage}
   <div
     class={cn(frameClass, 'grid place-items-center bg-linear-to-br from-primary/25 via-muted to-muted', className)}
+    style={ratio}
     role="img"
-    aria-label={`Song cover for ${title}`}
+    aria-label={label ?? `Song cover for ${title}`}
     data-testid="discover-music-cover"
   >
     <Music class="size-8 text-primary" aria-hidden="true" />
   </div>
 {:else if showImage}
-  <div class={cn(frameClass, 'relative', className)}>
+  <div class={cn(frameClass, 'relative', className)} style={ratio}>
     <img class="block h-full w-full object-cover object-top" src={safeUrl(src, { kind: 'resource' })} alt={imgAlt} loading="lazy" decoding="async" onerror={() => (failedSrc = src)} />
     {@render badge()}
   </div>
 {:else}
-  <div class={cn(frameClass, 'relative grid place-items-center', className)} style={`--art-tint: ${tint}; ${blankWash}`} role="img" aria-label={`Preview of ${title}`}>
+  <div class={cn(frameClass, 'relative grid place-items-center', className)} style={`--art-tint: ${tint}; ${ratio} ${blankWash}`} role="img" aria-label={`Preview of ${title}`}>
     <span
       class="text-4xl leading-none font-semibold tracking-tight opacity-90 select-none"
       style="color: color-mix(in srgb, var(--art-tint) 55%, var(--foreground))"

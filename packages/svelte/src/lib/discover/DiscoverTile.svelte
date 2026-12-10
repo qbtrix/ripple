@@ -77,7 +77,7 @@
     class="relative overflow-hidden rounded-2xl transition-transform duration-150 ease-out group-focus-within/tile:-translate-y-px group-hover/tile:-translate-y-px motion-reduce:transition-none motion-reduce:group-focus-within/tile:translate-y-0 motion-reduce:group-hover/tile:translate-y-0"
   >
     {#snippet art()}
-      <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} tint={tintFor(item.id)} initial={initialFor(item.title)} />
+      <ItemArt imageUrl={item.imageUrl} title={item.title} mediaKind={item.mediaKind} kind={item.kind} mediaUrl={item.mediaUrl} alt={item.alt} durationS={item.durationS} width={item.width} height={item.height} tint={tintFor(item.id)} initial={initialFor(item.title)} />
     {/snippet}
     {#if href}
       <a href={safeUrl(href)} {target} {rel} onclick={openInPlace} tabindex="-1" aria-hidden="true" class="block">{@render art()}</a>

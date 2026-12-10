@@ -46,6 +46,7 @@ const EXPECTED = [
 	'isStudioKind',
 	'isTrustedFrameHost',
 	'itemHref',
+	'lengthLabel',
 	'mediaFor',
 	'primaryFor',
 	'publishedDate',
@@ -90,6 +91,7 @@ const HELPERS = [
 	'isStudioKind',
 	'isTrustedFrameHost',
 	'itemHref',
+	'lengthLabel',
 	'mediaFor',
 	'primaryFor',
 	'publishedDate',
@@ -134,7 +136,7 @@ describe('the ./discover surface', () => {
 	});
 
 	it('DISCOVER_TYPES and DISCOVER_AUDIENCES list the tabs and chips in display order', () => {
-		expect((surface.DISCOVER_TYPES as { value: string }[]).map((t) => t.value)).toEqual(['all', 'tool', 'game', 'site', 'image', 'video', 'music']);
+		expect((surface.DISCOVER_TYPES as { value: string }[]).map((t) => t.value)).toEqual(['all', 'tool', 'game', 'site', 'agent', 'image', 'video', 'motion', 'music']);
 		expect((surface.DISCOVER_AUDIENCES as { value: string }[]).map((a) => a.value)).toEqual(['shop', 'design', 'everyone', 'fun']);
 	});
 

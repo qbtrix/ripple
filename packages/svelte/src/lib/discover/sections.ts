@@ -25,8 +25,10 @@ export const DISCOVER_TYPES: readonly { value: DiscoverKind | 'all'; label: stri
   { value: 'tool', label: 'Tools' },
   { value: 'game', label: 'Games' },
   { value: 'site', label: 'Sites' },
+  { value: 'agent', label: 'Agents' },
   { value: 'image', label: 'Images' },
   { value: 'video', label: 'Videos' },
+  { value: 'motion', label: 'Motion' },
   { value: 'music', label: 'Music' },
 ];
 
@@ -102,8 +104,10 @@ const RELATED: Record<DiscoverKind, string> = {
   site: 'More sites',
   game: 'More games',
   tool: 'More tools',
+  agent: 'More agents',
   image: 'More images',
   video: 'More videos',
+  motion: 'More motion',
   music: 'More music',
 };
 
