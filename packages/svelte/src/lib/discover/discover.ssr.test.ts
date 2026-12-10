@@ -250,6 +250,10 @@ describe('motion, length, size and alt text', () => {
     expect(body).toContain('+2');
     expect(body).not.toContain('Calendar');
     expect(body).toContain('Chat with this agent');
+    // A narrow tile shows the short word; the accessible name stays whole.
+    expect(body).toMatch(/aria-label="Chat with this agent Invoice maker"/);
+    expect(body).toMatch(/@max-\[11rem\]\/tile:hidden[^>]*>Chat with this agent</);
+    expect(body).toMatch(/@max-\[11rem\]\/tile:inline[^>]*>Chat</);
     expect(body).not.toContain('aria-label="Remix ');
     const row = render(DiscoverRow, { props: { item: agent } }).body;
     expect(row).toContain('Gmail · Slack · Notion · Drive');
@@ -362,18 +366,18 @@ describe('remixHref — Remix as a link (the website)', () => {
 
   it.each([DiscoverTile, DiscoverRow])('a site card gets Claim as a link with only remixHref', (C) => {
     const { body } = render(C, { props: { item: site, remixHref } });
-    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/bright-smile"[^>]*>(<!---->)?Claim(<!---->)?<\/a>/);
+    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/bright-smile"[^>]*>(<!--[^>]*-->)*Claim(<!--[^>]*-->)*<\/a>/);
     expect(body).not.toMatch(/<button[^>]*>Claim/);
   });
 
   it.each([DiscoverTile, DiscoverRow])('a studio card gets Use this recipe as a link', (C) => {
     const { body } = render(C, { props: { item: video, remixHref: 'https://app.example.com/remix/vid-1' } });
-    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/vid-1"[^>]*>(<!---->)?Use this recipe(<!---->)?<\/a>/);
+    expect(body).toMatch(/<a [^>]*href="https:\/\/app\.example\.com\/remix\/vid-1"[^>]*>(<!--[^>]*-->)*Use this recipe(<!--[^>]*-->)*<\/a>/);
   });
 
   it('remixHref wins over onremix for the primary', () => {
     const { body } = render(DiscoverTile, { props: { item: site, remixHref, onremix: () => {} } });
-    expect(body).toMatch(/<a [^>]*>(<!---->)?Claim(<!---->)?<\/a>/);
+    expect(body).toMatch(/<a [^>]*>(<!--[^>]*-->)*Claim(<!--[^>]*-->)*<\/a>/);
     expect(body).not.toMatch(/<button[^>]*>Claim/);
   });
 

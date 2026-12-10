@@ -7,7 +7,8 @@
      recipe, the Remix icon and the Remix menu item are links to it; it wins
      over `onremix`. In a compact tile (under 15rem, the tile's container
      query) the Remix icon hides, the ⋯ copy covers it, and the primary pill
-     narrows.
+     narrows; under 11rem an agent's pill says just "Chat" (its
+     accessible name stays whole).
      Site and agent cards get no Remix icon: their primary (Claim, Chat with
      this agent) already copies. Each
      control renders only when its callback is passed, so a static page gets
@@ -23,7 +24,7 @@
   import { Button } from '../components/ui/button/index.js';
   import { cn } from '$lib/utils.js';
   import ItemMenu from './ItemMenu.svelte';
-  import { isStudioKind, mediaFor, primaryFor } from './item.js';
+  import { isStudioKind, mediaFor, primaryFor, type DiscoverPrimary } from './item.js';
   import type { DiscoverItem } from './types.js';
 
   let {
@@ -57,13 +58,15 @@
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>
 
+{#snippet primaryText(p: DiscoverPrimary)}{#if p.short}<span class="@max-[11rem]/tile:hidden">{p.label}</span><span class="hidden @max-[11rem]/tile:inline">{p.short}</span>{:else}{p.label}{/if}{/snippet}
+
 <div class={cn('flex shrink-0 items-center gap-0.5', className)}>
   {#if primary?.href}
     <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(primary.href)} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${primary.label} ${item.title} (opens in a new tab)`}>{primary.label}</Button>
   {:else if primary && hasRemixLink}
-    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)}>{primary.label}</Button>
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" href={safeUrl(remixHref)} aria-label={primary.short ? `${primary.label} ${item.title}` : undefined}>{@render primaryText(primary)}</Button>
   {:else if primary && onremix}
-    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} onclick={() => onremix(item)}>{primary.label}</Button>
+    <Button size="sm" class="rounded-full px-4 @max-[15rem]/tile:px-3" disabled={busy} aria-label={primary.short ? `${primary.label} ${item.title}` : undefined} onclick={() => onremix(item)}>{@render primaryText(primary)}</Button>
   {/if}
   {#if media && onopen}
     {@const playable = media.kind !== 'image'}

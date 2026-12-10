@@ -47,7 +47,7 @@ describe('WhatsAppQrCard — SSR', () => {
   it('shows the make action only when the host gives one, as a link with makeHref', () => {
     expect(render(WhatsAppQrCard).body).not.toContain('Make a full menu or site');
     const { body } = render(WhatsAppQrCard, { props: { makeHref: 'https://app.example.com/', brand: 'Paw OS' } });
-    expect(body).toMatch(/<a[^>]*href="https:\/\/app\.example\.com\/"[^>]*>(<!---->)?Make a full menu or site with Paw OS(<!---->)?<\/a>/);
+    expect(body).toMatch(/<a[^>]*href="https:\/\/app\.example\.com\/"[^>]*>(<!--[^>]*-->)*Make a full menu or site with Paw OS(<!--[^>]*-->)*<\/a>/);
     expect(body).toContain('Made with Paw OS · pocketpaw.xyz');
   });
 
