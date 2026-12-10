@@ -2,8 +2,8 @@
      video with its player and poster, a motion loop, the song cover with an
      audio player, or the image at full size. No dialog. A video or song loads
      nothing until asked. A motion loop is `muted loop playsinline` with
-     controls; it starts after mount (autoplay.ts), except for a visitor who
-     asks for reduced motion, who gets the poster and the controls. The src
+     controls; after mount it plays while on screen (autoplay.ts), except for a
+     visitor who asks for reduced motion, who gets the poster and the controls. The src
      and poster sit in the markup so the server HTML is complete, and only
      http(s) urls reach either. The maker's alt text labels the media when set. -->
 <script lang="ts">
@@ -35,7 +35,7 @@
     preload="metadata"
     aria-label={label ?? `Motion: ${item.title}`}
     data-testid="discover-detail-motion"
-    use:autoplayLoop
+    use:autoplayLoop={{ src: media.url, want: null }}
   ></video>
 {:else if media?.kind === 'video'}
   <!-- Generated clips carry no caption track. -->

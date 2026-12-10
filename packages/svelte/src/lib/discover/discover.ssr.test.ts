@@ -214,6 +214,19 @@ describe('motion, length, size and alt text', () => {
     expect(render(DiscoverTile, { props: { item: { ...video, width: 800, height: 600 } } }).body).toContain('aspect-ratio: 800 / 600');
   });
 
+  it('a motion tile has a pause/play button outside the art link', () => {
+    const { body } = render(DiscoverTile, { props: { item: motion, href: '/discover/motion-1' } });
+    expect(body).toMatch(/<button[^>]*aria-label="Play loop"/);
+    // The art link is an empty overlay, so the button is never inside it.
+    expect(body).toMatch(/<a [^>]*href="\/discover\/motion-1"[^>]*aria-hidden="true"[^>]*><\/a>/);
+    expect(render(DiscoverTile, { props: { item: video } }).body).not.toContain('discover-loop-toggle');
+  });
+
+  it('clamps an extreme size to 1:3 .. 3:1', () => {
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 100, height: 1000 } } }).body).toContain('aspect-ratio: 1 / 3');
+    expect(render(DiscoverTile, { props: { item: { ...video, width: 4000, height: 500 } } }).body).toContain('aspect-ratio: 3 / 1');
+  });
+
   it('a motion item with a non-http media url falls back to the poster', () => {
     const { body } = render(DiscoverTile, { props: { item: { ...motion, mediaUrl: 'javascript:alert(1)' } } });
     expect(body).not.toContain('<video');

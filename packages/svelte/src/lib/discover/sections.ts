@@ -44,7 +44,7 @@ export const DISCOVER_AUDIENCES: readonly { value: DiscoverAudience; label: stri
 export function discoverSections(brand: string): Record<DiscoverSectionKey, DiscoverSectionCopy> {
   return {
     picks: { title: 'Staff picks', blurb: `Picked by us from what people make with ${brand}.`, more: 'All staff picks' },
-    studio: { title: 'Made in Paw Studio', blurb: 'Images, videos and songs. Open one with its recipe and make your own.', more: 'All Paw Studio work' },
+    studio: { title: 'Made in Paw Studio', blurb: 'Images, videos, motion loops and songs. Open one with its recipe and make your own.', more: 'All Paw Studio work' },
     shop: { title: 'For your shop', blurb: 'Print it, share it, put it on the counter.', more: 'All shop tools' },
     design: { title: 'For designers', blurb: 'Small helpers for people who make things.', more: 'All design tools' },
     everyone: { title: 'Everyday tools', blurb: 'Quick answers, no sign-up.', more: 'All everyday tools' },

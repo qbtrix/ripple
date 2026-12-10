@@ -1,8 +1,9 @@
 // discover/item.ts — what a tile, a row or the detail view derives from a
 // DiscoverItem: the studio flag, the usage line (and whether to show it), the
-// playable media, the primary action, and which renderer the detail uses. Pure
-// functions, so the components stay props-in markup-out and the rules are
-// testable without a DOM. Only http(s) urls survive into an href or a src.
+// playable media, the primary action, which renderer the detail uses, and a
+// video or loop's length (lengthLabel: "0:12"). Pure functions, so the
+// components stay props-in markup-out and the rules are testable without a
+// DOM. Only http(s) urls survive into an href or a src.
 
 import type { DiscoverItem, DiscoverMediaKind } from './types.js';
 
