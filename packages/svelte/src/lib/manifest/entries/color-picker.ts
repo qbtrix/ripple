@@ -8,7 +8,11 @@ export const colorPickerEntry: WidgetManifestEntry = {
     label: { type: 'string', required: false, description: 'Label text.' },
     bind: { type: 'string', required: false, description: 'Two-way state path for hex color.' },
     value: { type: 'string', required: false, description: 'Hex color string.' },
-    presets: { type: 'string[]', required: false, description: 'Preset hex colors.' },
+    presets: {
+      type: 'string[] | { value: string; label: string; color: string }[]',
+      required: false,
+      description: 'Palette: hex colors, or labelled presets. A labelled tile is named by its label, a pick writes its value (e.g. "teal") to bind, and the one matching value shows pressed.',
+    },
     showInput: { type: 'boolean', required: false, description: 'Show hex text input.' },
     disabled: { type: 'boolean', required: false, description: 'Disable picker.' },
   },

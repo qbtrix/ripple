@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-10T04:26:09.310Z",
+  "generatedAt": "2026-12-10T04:27:36.780Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -2556,9 +2556,9 @@
           "description": "Hex color string."
         },
         "presets": {
-          "type": "string[]",
+          "type": "string[] | { value: string; label: string; color: string }[]",
           "required": false,
-          "description": "Preset hex colors."
+          "description": "Palette: hex colors, or labelled presets. A labelled tile is named by its label, a pick writes its value (e.g. \"teal\") to bind, and the one matching value shows pressed."
         },
         "showInput": {
           "type": "boolean",

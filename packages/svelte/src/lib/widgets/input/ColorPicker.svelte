@@ -25,8 +25,10 @@
      - Accessible name of the trigger: "<field>: <hex or None>", the field being
        `aria-label`, else `label`, else the enclosing PropertyRow's label
        (input/field-name.ts), else "Colour". Never the bare hex or CMYK readout.
-     - Back-compatible: value/presets/showInput/label/disabled/onchange behave as
-       before; `presets` shows as the palette when no `swatches` are passed.
+     - `presets` shows as the palette when no `swatches` are passed: hex strings,
+       or labelled `{ value, label, color }` objects. A labelled tile is named by
+       its label, a pick emits its `value` ("teal"), and a `value` naming a preset
+       shows that preset's colour and label on the trigger.
      The square and strips need literal gradient stops (white, black, hsl());
      those are the only colour keywords here, everything else is tokens. -->
 <script lang="ts">
@@ -57,6 +59,14 @@
     color: string;
     cmyk?: Cmyk | null;
     spot?: boolean;
+    /** A labelled preset's value: what a pick emits and what `value` matches. */
+    value?: string;
+  }
+  /** A labelled preset: `value` is what binds ("teal"), `color` what draws. */
+  interface Preset {
+    value?: string;
+    label?: string;
+    color: string;
   }
 
   interface Props {
@@ -66,8 +76,8 @@
     label?: string;
     /** Hex colour ("#ff0000"). null or '' means none. */
     value?: string | null;
-    /** Palette shown when no document `swatches` are passed. */
-    presets?: string[];
+    /** Palette shown when no document `swatches` are passed: hex strings or labelled presets. */
+    presets?: (string | Preset)[];
     /** Show the hex text on the trigger. */
     showInput?: boolean;
     disabled?: boolean;
@@ -142,14 +152,23 @@
     style ? Object.entries(style).map(([k, v]) => `${k}:${v}`).join(';') : undefined
   );
 
-  const isNone = $derived(!mixed && !normalizeHex(value));
-  const triggerName = $derived(`${ariaLabel ?? label ?? rowName() ?? 'Colour'}: ${mixed ? 'Mixed' : isNone ? 'None' : value}`);
+  const presetList = $derived<Swatch[]>(
+    presets.map((p) =>
+      typeof p === 'string' ? { name: p, color: p } : { name: p.label ?? p.value ?? p.color, color: p.color, value: p.value }
+    )
+  );
+  // A value that names a labelled preset ("teal") shows as that preset.
+  const preset = $derived(presetList.find((p) => p.value !== undefined && p.value === value));
+  const shown = $derived(preset?.color ?? value);
+  const shownText = $derived(preset?.name ?? value);
+  const isNone = $derived(!mixed && !normalizeHex(shown));
+  const triggerName = $derived(`${ariaLabel ?? label ?? rowName() ?? 'Colour'}: ${mixed ? 'Mixed' : isNone ? 'None' : shownText}`);
   let triggerEl = $state<HTMLElement | null>(null);
   /** Beside an inspector, anchor to the whole PropertyRow so the popover clears its label column. */
   const rowAnchor = $derived(
     side === 'left' || side === 'right' ? (triggerEl?.closest<HTMLElement>('[data-slot="property-row"]') ?? null) : null
   );
-  const hex = $derived(normalizeHex(value) ?? '#000000');
+  const hex = $derived(normalizeHex(shown) ?? '#000000');
 
   // Local working colour while the popover is open (keeps the hue when s or v hits 0).
   let hsv = $state<Hsv>({ h: 0, s: 0, v: 0 });
@@ -267,11 +286,12 @@
     if (h) setRgb(hexToRgb(h)!, false);
     localCmyk = s.cmyk ?? null;
     if (onswatch) onswatch(s);
+    else if (s.value !== undefined) onchange?.(s.value);
     else if (s.cmyk && oncmyk) oncmyk(s.cmyk);
     else if (h) onchange?.(h);
   }
 
-  const palette = $derived<Swatch[]>(swatches ?? presets.map((c) => ({ name: c, color: c })));
+  const palette = $derived<Swatch[]>(swatches ?? presetList);
   const tile = 'relative size-[18px] shrink-0 rounded-[4px] ring-1 ring-inset ring-ripple-surface-foreground/15 outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ripple-ring';
 </script>
 
@@ -304,13 +324,13 @@
       <span
         aria-hidden="true"
         class={cn('relative shrink-0 overflow-hidden rounded-[4px] ring-1 ring-inset ring-ripple-surface-foreground/15', compact ? 'size-5' : 'h-5 w-5')}
-        style={safeStyle(isNone || mixed ? undefined : `background:${value}`)}
+        style={safeStyle(isNone || mixed ? undefined : `background:${shown}`)}
       >
         {#if isNone}{@render noneSlash('absolute inset-0 size-full bg-ripple-surface')}{/if}
         {#if mixed}<span class="absolute inset-0 bg-ripple-surface-foreground/15"></span>{/if}
       </span>
       {#if showInput}
-        <span class={cn('tabular-nums', compact ? 'shrink-0' : 'truncate')}>{mixed ? 'Mixed' : isNone ? 'None' : value}</span>
+        <span class={cn('tabular-nums', compact ? 'shrink-0' : 'truncate')}>{mixed ? 'Mixed' : isNone ? 'None' : shownText}</span>
         {#if cmyk && compact && !mixed}
           <span data-slot="color-picker-cmyk" class="ml-auto hidden whitespace-nowrap pr-1 text-[10.5px] tabular-nums text-muted-foreground @min-[10rem]:inline">{cmyk.c}/{cmyk.m}/{cmyk.y}/{cmyk.k}</span>
         {/if}
@@ -467,7 +487,7 @@
               </button>
             {/if}
             {#each palette as s (s.name)}
-              {@const on = !isNone && normalizeHex(s.color) === hex}
+              {@const on = s.value !== undefined ? s.value === value : !isNone && normalizeHex(s.color) === hex}
               <button
                 type="button"
                 title={s.spot ? `${s.name} (spot colour)` : s.name}
