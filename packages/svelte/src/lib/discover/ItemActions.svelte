@@ -7,7 +7,7 @@
      recipe, the Remix icon and the Remix menu item are links to it; it wins
      over `onremix`. In a compact tile (under 15rem, the tile's container
      query) the Remix icon hides, the ⋯ copy covers it, and the primary pill
-     narrows; under 11rem an agent's pill says just "Chat" (its
+     narrows; under 10rem an agent's pill says just "Chat" (its
      accessible name stays whole).
      Site and agent cards get no Remix icon: their primary (Claim, Chat with
      this agent) already copies. Each
@@ -58,7 +58,7 @@
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>
 
-{#snippet primaryText(p: DiscoverPrimary)}{#if p.short}<span class="@max-[11rem]/tile:hidden">{p.label}</span><span class="hidden @max-[11rem]/tile:inline">{p.short}</span>{:else}{p.label}{/if}{/snippet}
+{#snippet primaryText(p: DiscoverPrimary)}{#if p.short}<span class="@max-[10rem]/tile:hidden">{p.label}</span><span class="hidden @max-[10rem]/tile:inline">{p.short}</span>{:else}{p.label}{/if}{/snippet}
 
 <div class={cn('flex shrink-0 items-center gap-0.5', className)}>
   {#if primary?.href}
