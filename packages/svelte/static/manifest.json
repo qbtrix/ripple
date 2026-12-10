@@ -1,7 +1,7 @@
 {
   "schema": "ripple.manifest/v1",
   "version": "0.9.0-next.1",
-  "generatedAt": "2026-12-10T04:47:33.855Z",
+  "generatedAt": "2026-12-10T04:48:17.835Z",
   "spec": {
     "uiField": "ui",
     "stateField": "state",
@@ -87,12 +87,12 @@
         "action": "\"remove\"",
         "target": "string — state path to an array.",
         "value?": "any — first matching item is removed.",
-        "index?": "number — remove by position instead."
+        "index?": "number | string — remove by position instead. Inside each, use \"{index}\": it removes that row even when two rows are equal. Not a whole number: nothing is removed."
       },
       "example": {
         "action": "remove",
         "target": "todos",
-        "index": 0
+        "index": "{index}"
       }
     },
     "open": {
