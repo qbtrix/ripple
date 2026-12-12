@@ -3,8 +3,8 @@
      shape, clamped to 1:3 .. 3:1). It draws one of: the image; a tinted
      placeholder with the title's initial; a music cover for a song with no
      picture; a motion item's silent loop over its poster; or, for an agent,
-     its chat art (AgentArt: one exchange and its connector glyphs) when
-     `agent` has something to say, else its avatar in a circle, with a neutral
+     its portrait art (AgentArt: the big round picture and its connector
+     glyphs) when `agent` is given, else its avatar in a circle, with a neutral
      monogram (sized off the frame's width, so it shrinks in a row) when there
      is no picture or it fails. A list row passes no `agent`, so it keeps the
      small avatar. Badges sit
@@ -28,7 +28,6 @@
   import Play from '@lucide/svelte/icons/play';
   import { cn } from '$lib/utils.js';
   import AgentArt from './AgentArt.svelte';
-  import { agentPreview } from './art.js';
   import { autoplayLoop } from './autoplay.js';
   import { httpUrl, lengthLabel } from './item.js';
   import type { DiscoverAgent, DiscoverKind, DiscoverMediaKind } from './types.js';
@@ -66,13 +65,12 @@
     tint: string;
     /** The placeholder's glyph, from initialFor(). */
     initial: string;
-    /** An agent's cleaned block (agentInfo); with something to say it draws the chat art. */
+    /** An agent's cleaned block (agentInfo); when given, draws the portrait art. */
     agent?: DiscoverAgent | null;
     class?: string;
   } = $props();
 
   const src = $derived(httpUrl(imageUrl));
-  const preview = $derived(kind === 'agent' ? agentPreview(agent) : null);
   // Keyed on the url, so a new picture gets its own try without an effect.
   let failedSrc = $state<string | null>(null);
   const showImage = $derived(src !== null && failedSrc !== src);
@@ -113,8 +111,8 @@
   {/if}
 {/snippet}
 
-{#if preview}
-  <AgentArt ask={preview.ask} reply={preview.reply} needs={agent?.needs ?? []} {imageUrl} {title} {alt} {tint} {initial} class={className} />
+{#if kind === 'agent' && agent}
+  <AgentArt needs={agent.needs} {imageUrl} {title} {alt} {tint} {initial} class={className} />
 {:else if kind === 'agent'}
   <!-- An agent: its avatar in a circle, or a neutral monogram (no tint, it is a someone, not a picture). -->
   <div class={cn(frameClass, '@container grid place-items-center bg-muted', className)} style={ratio}>
