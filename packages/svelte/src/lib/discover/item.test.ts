@@ -76,10 +76,10 @@ describe('motion and agent kinds', () => {
     expect(rendererFor(motion)).toBe('media');
   });
 
-  it('an agent is not studio work: Chat with this agent through the remix path, its own renderer', () => {
+  it('an agent is not studio work: Chat in Paw OS through the remix path, its own renderer', () => {
     expect(isStudioKind('agent')).toBe(false);
-    expect(primaryFor(agent)).toEqual({ label: 'Chat with this agent', short: 'Chat', href: null, needsAccount: true });
-    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })).toEqual({ label: 'Chat with this agent', short: 'Chat', href: null, needsAccount: true });
+    expect(primaryFor(agent)).toEqual({ label: 'Chat in Paw OS', short: 'Chat', href: null, needsAccount: true });
+    expect(primaryFor({ ...agent, liveUrl: 'https://agent.example.com' })).toEqual({ label: 'Chat in Paw OS', short: 'Chat', href: null, needsAccount: true });
     expect(rendererFor(agent)).toBe('agent');
     expect(rendererFor({ ...agent, liveUrl: 'https://agent.example.com' })).toBe('agent');
   });

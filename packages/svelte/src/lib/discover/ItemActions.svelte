@@ -53,7 +53,7 @@
 
   const primary = $derived(primaryFor(item));
   const media = $derived(mediaFor(item));
-  // Site, studio and agent primaries (Claim, Use this recipe, Chat with this agent) already are the copy.
+  // Site, studio and agent primaries (Claim, Use this recipe, Chat in Paw OS) already are the copy.
   const remixIcon = $derived(!isStudioKind(item.kind) && item.kind !== 'site' && item.kind !== 'agent');
   const hasRemixLink = $derived(Boolean(remixHref && safeUrl(remixHref)));
 </script>
