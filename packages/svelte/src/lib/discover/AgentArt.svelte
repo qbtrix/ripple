@@ -2,7 +2,7 @@
      picture, large and round, centred on a wash of its tint, with a small row
      of generic connector glyphs bottom-left ("+N" past four; connectorGlyph in
      art.ts, never a brand logo or colour). Sized in container units off the
-     frame (the picture is 62% of the frame height), so a phone tile and the
+     frame (the picture is 62% of the frame height, written in cqw because the frame only measures its width), so a phone tile and the
      detail hero are the same drawing at two sizes. Only an http(s) avatar
      reaches src; none, or one that fails, shows the monogram in the same
      circle. Static: no motion. To assistive tech it is one image named
@@ -69,7 +69,7 @@
   const wash = $derived(
     `--art-tint: ${tint}; background-image: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--art-tint) 26%, transparent), transparent 60%), linear-gradient(200deg, color-mix(in srgb, var(--art-tint) 12%, transparent), transparent 70%)`,
   );
-  const disc = 'aspect-square h-[62cqh] rounded-full border border-border shadow-[0_0.6cqh_2.4cqh_rgb(0_0_0/0.18)]';
+  const disc = 'aspect-square h-[35cqw] rounded-full border border-border shadow-[0_0.34cqw_1.35cqw_rgb(0_0_0/0.18)]';
 </script>
 
 <div
@@ -91,10 +91,10 @@
         onerror={() => (failedSrc = src)}
       />
     {:else}
-      <span class={cn(disc, 'grid place-items-center bg-background text-[30cqh] leading-none font-semibold text-muted-foreground')} data-testid="discover-agent-monogram">{initial}</span>
+      <span class={cn(disc, 'grid place-items-center bg-background text-[17cqw] leading-none font-semibold text-muted-foreground')} data-testid="discover-agent-monogram">{initial}</span>
     {/if}
     {#if glyphs.length}
-      <div class="absolute bottom-[6cqh] left-[4cqw] flex items-center gap-[0.35em] text-[clamp(8px,2.6cqw,15px)] text-muted-foreground">
+      <div class="absolute bottom-[3.4cqw] left-[4cqw] flex items-center gap-[0.35em] text-[clamp(8px,2.6cqw,15px)] text-muted-foreground">
         {#each glyphs as glyph, i (i)}
           {@const Icon = ICONS[glyph]}
           <span class="grid size-[1.9em] place-items-center rounded-[0.55em] border border-border bg-background/90 text-foreground/70" data-glyph={glyph}>
