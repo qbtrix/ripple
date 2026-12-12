@@ -254,11 +254,11 @@ describe('motion, length, size and alt text', () => {
     // The art runs from its frame to the tile's title.
     const art = body.slice(body.indexOf('data-testid="discover-agent-art"'), body.indexOf('<h3'));
     expect(art.length).toBeGreaterThan(100);
-    // One image to assistive tech, named for the agent; the bubble text is decoration (the real text is in the tile and page).
-    expect(body).toMatch(/role="img"[^>]*aria-label="Sample chat with Invoice maker"[^>]*data-testid="discover-agent-art"/);
+    // One image to assistive tech, named for the agent; no chat text is drawn.
+    expect(body).toMatch(/role="img"[^>]*aria-label="Picture of Invoice maker"[^>]*data-testid="discover-agent-art"/);
     expect(art).toContain('aria-hidden="true"');
-    expect(art).toContain('What needs me &lt;today>?');
-    expect(art).toContain('Three emails need a reply.');
+    expect(art).toContain('data-testid="discover-agent-avatar"');
+    expect(art).not.toContain('Three emails need a reply.');
     expect(art).toContain('data-glyph="mail"');
     expect(art).toContain('data-glyph="calendar"');
     expect(art).toContain('data-glyph="chat"');
@@ -270,18 +270,18 @@ describe('motion, length, size and alt text', () => {
     expect(body).not.toContain('discover-agent-monogram');
   });
 
-  it('an agent with only what it does still gets the art; one with nothing keeps the plain avatar', () => {
+  it('any agent block gets the portrait art, monogram when no picture; none keeps the plain avatar', () => {
     const base: DiscoverItem = { ...tool, kind: 'agent', liveUrl: null, imageUrl: null };
     const doesOnly = render(DiscoverTile, { props: { item: { ...base, agent: { does: 'Plans trips.', starters: [], needs: [], sample: [] } } } }).body;
     expect(doesOnly).toContain('data-testid="discover-agent-art"');
-    expect(doesOnly).toContain('Plans trips.');
+    expect(doesOnly).toContain('data-testid="discover-agent-monogram"');
     expect(doesOnly).not.toContain('data-glyph=');
     const empty = render(DiscoverTile, { props: { item: { ...base, agent: null } } }).body;
     expect(empty).not.toContain('discover-agent-art');
     expect(empty).toContain('discover-agent-monogram');
   });
 
-  it('a list row keeps the small avatar, not the chat art', () => {
+  it('a list row keeps the small avatar, not the portrait art', () => {
     const item: DiscoverItem = { ...tool, kind: 'agent', liveUrl: null, agent: { does: 'Plans trips.', starters: [], needs: [], sample: [] } };
     expect(render(DiscoverRow, { props: { item } }).body).not.toContain('discover-agent-art');
   });
