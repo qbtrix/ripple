@@ -340,7 +340,7 @@ describe('ItemDetail — agent', () => {
     // Agent text is text: markup in it is escaped, never parsed.
     expect(body).toContain('One &lt;b>invoice&lt;/b> from Acme.');
     expect(body).not.toContain('<b>invoice</b>');
-    expect(body).toMatch(/<a [^>]*href="\/app\/add\/inbox-helper"[^>]*>Chat with this agent<\/a>/);
+    expect(body).toMatch(/<a [^>]*href="\/app\/add\/inbox-helper"[^>]*>Chat<\/a>/);
     expect(body).not.toContain('Remix in Paw OS');
   });
 

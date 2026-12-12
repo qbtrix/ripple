@@ -301,10 +301,10 @@ describe('motion, length, size and alt text', () => {
     expect(body).toContain('Gmail · Slack · Notion · Drive');
     expect(body).toContain('+2');
     expect(body).not.toContain('Calendar');
-    expect(body).toContain('Chat with this agent');
+    expect(body).toContain('Chat');
     // A narrow tile shows the short word; the accessible name stays whole.
-    expect(body).toMatch(/aria-label="Chat with this agent Invoice maker"/);
-    expect(body).toMatch(/@max-\[10rem\]\/tile:hidden[^>]*>Chat with this agent</);
+    expect(body).toMatch(/aria-label="Chat Invoice maker"/);
+    expect(body).toMatch(/@max-\[10rem\]\/tile:hidden[^>]*>Chat</);
     expect(body).toMatch(/@max-\[10rem\]\/tile:inline[^>]*>Chat</);
     expect(body).not.toContain('aria-label="Remix ');
     const row = render(DiscoverRow, { props: { item: agent } }).body;

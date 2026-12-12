@@ -182,7 +182,7 @@ view uses.
   is laid over the picture, under the button, so the two never nest. The
   detail view plays the loop the same way, with controls. List rows show the
   poster, the badge and the length, not the loop.
-- **Agent** is an assistant someone set up. Its primary is "Chat with this agent",
+- **Agent** is an assistant someone set up. Its primary is "Chat",
   which needs an account (the app opens a chat with your copy of it) and goes through `remixHref` / `onremix` like a
   studio recipe, so there is no separate Remix icon or button. Its art on a tile and in the detail hero is drawn from the listing, not
   uploaded: one chat exchange (`agentPreview`: the sample's first user line and
@@ -397,7 +397,7 @@ with identical declarations, so nothing changes. Hosts must scan ripple's
 | `frameSandbox(url)`, `isTrustedFrameHost(url)`, `LIVE_FRAME_TRUSTED_HOST_SUFFIX` | helper | The live frame's sandbox: `allow-same-origin` only for https on a `.pawsites.workers.dev` subdomain. |
 | `DISCOVER_TYPES`, `DISCOVER_AUDIENCES` | constant | The type tabs and the audience chips. |
 | `discoverSections(brand)`, `groupSections(items)`, `sectionFilter(key)`, `relatedHeading(kind)` | helper | The shared section copy, grouping, "All …" filters and related heading (see above). |
-| `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim`, `Use this recipe` or `Chat with this agent` needing an account, or `null`. |
+| `primaryFor(item)` | helper | The primary action: `Use` or `Play` with an http(s) `href`, `Claim`, `Use this recipe` or `Chat` needing an account, or `null`. |
 | `mediaFor(item)` | helper | The playable media `{ kind, url }` for a studio item, or `null`. |
 | `usageLabel(item)`, `remixLabel(n)`, `usedLabel(n)` | helper | The usage line: `No remixes yet`, `1 remix`, `1.2k remixes`; `Not used yet`, `1 used`, `1.2k used`; for an agent `Not added yet`, `1 added`. |
 | `isStudioKind(kind)` | helper | True for `image`, `video`, `motion` and `music`. |
